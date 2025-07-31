@@ -1,0 +1,6 @@
+C:\Users\2220003\Desktop\描画エンジン開発\学生配布\x3dgp.00\x64\Debug\3dgp.exe
+C:\Users\2220003\Desktop\My_Project\x3dgp.00\x64\Debug\3dgp.exe
+C:\Users\2220003\Desktop\描画エンジン開発\My_Project\x3dgp.00\x64\Debug\3dgp.exe
+C:\Users\2220003\Desktop\Mercenary\x64\Debug\Mercenary.exe
+C:\Users\2220003\Desktop\Mercenary_Original\x64\Debug\Mercenary.exe
+C:\Users\2220003\Desktop\NewMercenary\Mercenary\x64\Debug\Mercenary.exe
