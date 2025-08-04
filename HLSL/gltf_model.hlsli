@@ -56,7 +56,7 @@ cbuffer primitive_constant_buffer : register(b0)
 };
 
 static const uint PRIMITIVE_MAX_JOINTS = 512;
-cbuffer primitive_joint_constant : register(b2)
+cbuffer primitive_joint_constant : register(b1)
 {
     row_major float4x4 joint_matrices[PRIMITIVE_MAX_JOINTS];
 };

@@ -74,6 +74,7 @@ public:
 		const bool RHS = true
 	);
 
+	// スクリーンからワールド座標へ変換
 	DirectX::XMFLOAT4 convert_screen_to_world(
 		LONG x/*screen*/, LONG y/*screen*/,
 		float z/*ndc*/,

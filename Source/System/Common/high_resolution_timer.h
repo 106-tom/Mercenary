@@ -123,6 +123,19 @@ public:
 		}
 	}
 
+	// FPSŒvŽZ
+	float calc_fps()
+	{
+		tick();
+		if (++frames, (time_stamp() - elapsed_time) >= 1.0f)
+		{
+			fps = static_cast<float>(frames);
+
+			frames = 0;
+			elapsed_time += 1.0f;
+		}
+		return fps;
+	}
 private:
 	double seconds_per_count{ 0.0 };
 	double delta_time{ 0.0 };
@@ -134,4 +147,8 @@ private:
 	LONGLONG this_time{ 0LL };
 
 	bool stopped{ false };
+
+	int   frames = 0;
+	float elapsed_time = 0.0f;
+	float fps = 0.0f;
 };

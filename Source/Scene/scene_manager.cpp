@@ -48,7 +48,7 @@ void scene_manager::clear()
 }
 
 // ŸƒV[ƒ“İ’è
-void scene_manager::change_scene(base_scene* scene)
+void scene_manager::change_scene(scene_base* scene)
 {
     next_scene = scene;
 }

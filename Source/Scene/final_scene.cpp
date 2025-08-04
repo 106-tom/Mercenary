@@ -1,5 +1,5 @@
-#include "scene_final.h"
-#include "scene_loading.h"
+#include "final_scene.h"
+#include "loading_scene.h"
 #include "scene_manager.h"
 
 #include "imgui/imgui.h"
@@ -12,15 +12,17 @@
 #include "Input/input.h"
 
 // 初期化処理
-void scene_final::initialize()
+void final_scene::initialize()
 {
 	// リソース取得
-	device =             graphics::instance().get_device();
-	immediate_context =  graphics::instance().get_device_context();
-	swap_chain =         graphics::instance().get_swap_chain();
-	render_target_view = graphics::instance().get_render_target_view();
-	depth_stencil_view = graphics::instance().get_depth_stencil_view();
-	render_states = std::make_unique<render_state>(device.Get());
+	{
+		device = graphics::instance().get_device();
+		immediate_context = graphics::instance().get_device_context();
+		swap_chain = graphics::instance().get_swap_chain();
+		render_target_view = graphics::instance().get_render_target_view();
+		depth_stencil_view = graphics::instance().get_depth_stencil_view();
+		render_states = std::make_unique<render_state>(device.Get());
+	}
 
 	// 定数バッファ作成
 	{
@@ -174,51 +176,10 @@ void scene_final::initialize()
 		device.Get(),
 		"Asset/Sky/sky.hdr");
 
-	// 影作成
-	{
-		D3D11_TEXTURE2D_DESC texture2d_desc{};
-		texture2d_desc.Width = SHADOWMAP_WIDTH;
-		texture2d_desc.Height = SHADOWMAP_HEIGHT;
-		texture2d_desc.MipLevels = 1;
-		texture2d_desc.ArraySize = 1;
-		texture2d_desc.Format = DXGI_FORMAT_R32_TYPELESS;
-		texture2d_desc.SampleDesc.Count = 1;
-		texture2d_desc.SampleDesc.Quality = 0;
-		texture2d_desc.Usage = D3D11_USAGE_DEFAULT;
-		texture2d_desc.BindFlags = D3D11_BIND_DEPTH_STENCIL | D3D11_BIND_SHADER_RESOURCE;
-		texture2d_desc.CPUAccessFlags = 0;
-		texture2d_desc.MiscFlags = 0;
+	// 影初期設定
+	initialize_shadowmap();
 
-		for (int index = 0; index < shadow_buffer_size; ++index)
-		{
-			HRESULT hr;
-			Microsoft::WRL::ComPtr<ID3D11Texture2D> depth_buffer{};
-			hr = device->CreateTexture2D(&texture2d_desc, NULL, depth_buffer.GetAddressOf());
-			_ASSERT_EXPR(SUCCEEDED(hr), hr_trace(hr));
-
-			//	深度ステンシルビュー生成
-			D3D11_DEPTH_STENCIL_VIEW_DESC depth_stencil_view_desc{};
-			depth_stencil_view_desc.Format = DXGI_FORMAT_D32_FLOAT;
-			depth_stencil_view_desc.ViewDimension = D3D11_DSV_DIMENSION_TEXTURE2D;
-			depth_stencil_view_desc.Texture2D.MipSlice = 0;
-			hr = device->CreateDepthStencilView(depth_buffer.Get(),
-				&depth_stencil_view_desc,
-				shadowmap_depth_stencil_views[index].GetAddressOf());
-			_ASSERT_EXPR(SUCCEEDED(hr), hr_trace(hr));
-
-			//	シェーダーリソースビュー生成
-			D3D11_SHADER_RESOURCE_VIEW_DESC shader_resource_view_desc{};
-			shader_resource_view_desc.Format = DXGI_FORMAT_R32_FLOAT;
-			shader_resource_view_desc.ViewDimension = D3D11_SRV_DIMENSION_TEXTURE2D;
-			shader_resource_view_desc.Texture2D.MostDetailedMip = 0;
-			shader_resource_view_desc.Texture2D.MipLevels = 1;
-			hr = device->CreateShaderResourceView(depth_buffer.Get(),
-				&shader_resource_view_desc,
-				shadowmap_shader_resource_views[index].GetAddressOf());
-			_ASSERT_EXPR(SUCCEEDED(hr), hr_trace(hr));
-		}
-	}
-	
+	// サンプラー設定
 	ID3D11SamplerState* samplers[] = {
 			render_states->get_sampler_state(sampler_state::point),
 			render_states->get_sampler_state(sampler_state::linear),
@@ -230,10 +191,16 @@ void scene_final::initialize()
 	};
 	immediate_context->PSSetSamplers(0, _countof(samplers), samplers);
 	
-	// ステージモデル作成
-	mdl_resource = resource_manager::instance().load_model_resource("Asset/Model/Stage.glb");
-	stage_model = std::make_unique<model>(mdl_resource);
-	nodes = mdl_resource->get_nodes();
+	// モデル作成
+	{
+		models.resize(1);
+		models[0].mdl_resource = resource_manager::instance().load_model_resource("Asset/Model/Stage.glb");
+		models[0].model = std::make_unique<model>(models[0].mdl_resource);
+		models[0].node = models[0].mdl_resource->get_nodes();
+		models[0].scale = { 1.0f, 1.0f, 1.0f };
+		models[0].angle = { 0.0f, 0.0f, 0.0f };
+		models[0].position = { 0.0f, 0.3f, 0.0f };
+	}
 
 	// カメラ作成
 	{
@@ -244,14 +211,14 @@ void scene_final::initialize()
 }
 
 // 終了化処理
-void scene_final::finalize()
+void final_scene::finalize()
 {
 	// リソースマネージャーの初期化処理
 	resource_manager::instance().finalize();
 }
 
 // 更新処理
-void scene_final::update(float elapsed_time)
+void final_scene::update(float elapsed_time)
 {
 	// カーソル表示
 #if 1
@@ -259,18 +226,6 @@ void scene_final::update(float elapsed_time)
 #else
 	ShowCursor(false);
 #endif
-	
-	// FPS計測
-	{
-		timer.tick();
-		if (++frames, (timer.time_stamp() - elapsed) >= 1.0f)
-		{
-			average_time = static_cast<float>(frames);
-
-			frames = 0;
-			elapsed += 1.0f;
-		}
-	}
 
 	// 定数バッファ更新
 	{
@@ -278,26 +233,29 @@ void scene_final::update(float elapsed_time)
 
 		update_shadow_constant_buffer();
 
-		update_color_filter_constant_buffer();
-
 		update_fog_constant_buffer();
+
+		update_color_filter_constant_buffer();
 	}
 
-	// ステージモデル
+	// モデル姿勢更新
 	{
-		DirectX::XMMATRIX S{ DirectX::XMMatrixScaling(scale.x, scale.y, scale.z) };
-		DirectX::XMMATRIX R{ DirectX::XMMatrixRotationRollPitchYaw(angle.x, angle.y, angle.z) };
-		DirectX::XMMATRIX T{ DirectX::XMMatrixTranslation(position.x, position.y, position.z) };
+		for (auto& model : models)
+		{
+			DirectX::XMMATRIX S{ DirectX::XMMatrixScaling(model.scale.x, model.scale.y, model.scale.z) };
+			DirectX::XMMATRIX R{ DirectX::XMMatrixRotationRollPitchYaw(model.angle.x, model.angle.y, model.angle.z) };
+			DirectX::XMMATRIX T{ DirectX::XMMatrixTranslation(model.position.x, model.position.y, model.position.z) };
 
-		DirectX::XMStoreFloat4x4(&transform, S * R * T);
+			DirectX::XMStoreFloat4x4(&model.transform, S * R * T);
+		}
 	}
 	
 	eye->update(elapsed_time);
 }
 
-void scene_final::update_scene_constant_buffer()
+// シーン用定数バッファ更新
+void final_scene::update_scene_constant_buffer()
 {
-	// シーン用定数バッファ更新
 	camera& camera = camera::instance();
 
 	DirectX::XMMATRIX View = DirectX::XMLoadFloat4x4(&camera.get_view());
@@ -317,22 +275,22 @@ void scene_final::update_scene_constant_buffer()
 	
 	timer.tick();
 	scene_constants.time = timer.time_stamp();
-	scene_constants.cloud_time = timer.time_stamp();
-
+	
 	immediate_context->UpdateSubresource(constant_buffers[static_cast<int>(cb_type::scene)].Get(), 0, 0, &scene_constants, 0, 0);
-	immediate_context->VSSetConstantBuffers(1, 1, constant_buffers[static_cast<int>(cb_type::scene)].GetAddressOf());
-	immediate_context->PSSetConstantBuffers(1, 1, constant_buffers[static_cast<int>(cb_type::scene)].GetAddressOf());
+	immediate_context->VSSetConstantBuffers(static_cast<int>(register_slot::scene), 1, constant_buffers[static_cast<int>(cb_type::scene)].GetAddressOf());
+	immediate_context->PSSetConstantBuffers(static_cast<int>(register_slot::scene), 1, constant_buffers[static_cast<int>(cb_type::scene)].GetAddressOf());
 }
 
-void scene_final::update_shadow_constant_buffer()
+// 影用定数バッファ更新
+void final_scene::update_shadow_constant_buffer()
 {
 	D3D11_MAPPED_SUBRESOURCE mapped_resource;
 	immediate_context->Map(constant_buffers[static_cast<int>(cb_type::shadow)].Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &mapped_resource);
 	memcpy(mapped_resource.pData, &shadowmap_constants, sizeof(shadowmap_constants));
 	immediate_context->Unmap(constant_buffers[static_cast<int>(cb_type::shadow)].Get(), 0);
 
-	immediate_context->VSSetConstantBuffers(10, 1, constant_buffers[static_cast<int>(cb_type::shadow)].GetAddressOf());
-	immediate_context->PSSetConstantBuffers(10, 1, constant_buffers[static_cast<int>(cb_type::shadow)].GetAddressOf());
+	immediate_context->VSSetConstantBuffers(static_cast<int>(register_slot::shadow), 1, constant_buffers[static_cast<int>(cb_type::shadow)].GetAddressOf());
+	immediate_context->PSSetConstantBuffers(static_cast<int>(register_slot::shadow), 1, constant_buffers[static_cast<int>(cb_type::shadow)].GetAddressOf());
 
 	//	シャドウマップ更新
 	for (int index = 0; index < shadow_buffer_size; ++index)
@@ -341,24 +299,25 @@ void scene_final::update_shadow_constant_buffer()
 	}
 }
 
-void scene_final::update_color_filter_constant_buffer()
+// 霧用定数バッファ更新
+void final_scene::update_fog_constant_buffer()
 {
-	// カラーフィルター用定数バッファ更新
+	immediate_context->UpdateSubresource(constant_buffers[static_cast<int>(cb_type::fog)].Get(), 0, 0, &fog_constants, 0, 0);
+	immediate_context->PSSetConstantBuffers(static_cast<int>(register_slot::fog), 1, constant_buffers[static_cast<int>(cb_type::fog)].GetAddressOf());
+}
+
+// カラーフィルター用定数バッファ更新
+void final_scene::update_color_filter_constant_buffer()
+{
 	color_filter_constants.hue_shift = color_filter_parameter.x;
 	color_filter_constants.saturation = color_filter_parameter.y;
 	color_filter_constants.brightness = color_filter_parameter.z;
 	immediate_context->UpdateSubresource(constant_buffers[static_cast<int>(cb_type::color_filter)].Get(), 0, 0, &color_filter_constants, 0, 0);
-	immediate_context->PSSetConstantBuffers(3, 1, constant_buffers[static_cast<int>(cb_type::color_filter)].GetAddressOf());
-}
- 
-void scene_final::update_fog_constant_buffer()
-{
-	immediate_context->UpdateSubresource(constant_buffers[static_cast<int>(cb_type::fog)].Get(), 0, 0, &fog_constants, 0, 0);
-	immediate_context->PSSetConstantBuffers(9, 1, constant_buffers[static_cast<int>(cb_type::fog)].GetAddressOf());
-}
+	immediate_context->PSSetConstantBuffers(static_cast<int>(register_slot::color_filter), 1, constant_buffers[static_cast<int>(cb_type::color_filter)].GetAddressOf());
+} 
 
 // 描画処理
-void scene_final::render(float elapsed_time)
+void final_scene::render(float elapsed_time)
 {
 	// レンダーターゲット設定
 	FLOAT color[]{ 0.2f, 0.2f, 0.2f, 1.0f };
@@ -376,6 +335,7 @@ void scene_final::render(float elapsed_time)
 	D3D11_VIEWPORT viewport;
 	UINT num_viewports{ 1 };
 	immediate_context->RSGetViewports(&num_viewports, &viewport);
+
 	multiple_render_target->clear(immediate_context.Get());
 	multiple_render_target->activate(immediate_context.Get());
 
@@ -393,7 +353,7 @@ void scene_final::render(float elapsed_time)
 		immediate_context->OMSetDepthStencilState(render_states->get_depth_stencil_state(depth_state::test_and_write), 0);
 
 		// ステージ描画
-		stage_model->render(immediate_context.Get(), transform, nodes, false);
+		models[0].model->render(immediate_context.Get(), models[0].transform, models[0].node, false);
 	}
 
 	render_shadow(elapsed_time);
@@ -407,9 +367,6 @@ void scene_final::render(float elapsed_time)
 
 	// SSAO
 	{
-		framebuffers[static_cast<int>(fb_type::ssao)]->clear(immediate_context.Get());
-		framebuffers[static_cast<int>(fb_type::ssao)]->begin(immediate_context.Get());
-
 		// MULTIPLE_RENDER_TARGETS
 		ID3D11ShaderResourceView* shader_resource_views[] = {
 			multiple_render_target->render_target_shader_resource_views[0],
@@ -417,33 +374,28 @@ void scene_final::render(float elapsed_time)
 			multiple_render_target->render_target_shader_resource_views[2],
 			multiple_render_target->depth_stencil_shader_resource_view,
 		};
-		offscreen->render(
+		render_frame_buffer(
 			immediate_context.Get(),
 			shader_resource_views,
-			0,
 			_countof(shader_resource_views),
+			framebuffers[static_cast<int>(fb_type::ssao)].get(),
+			offscreen.get(),
 			pixel_shaders[static_cast<int>(ps_type::ssao)].Get());
-
-		framebuffers[static_cast<int>(fb_type::ssao)]->end(immediate_context.Get());
 	}
 
 	// 霧
 	{
-		framebuffers[static_cast<int>(fb_type::fog)]->clear(immediate_context.Get());
-		framebuffers[static_cast<int>(fb_type::fog)]->begin(immediate_context.Get());
-
 		ID3D11ShaderResourceView* shader_resource_views[]{
 			multiple_render_target->depth_stencil_shader_resource_view,
-			multiple_render_target->render_target_shader_resource_views[0] };
-
-		offscreen->render(
+			multiple_render_target->render_target_shader_resource_views[0]
+		};
+		render_frame_buffer(
 			immediate_context.Get(),
 			shader_resource_views,
-			0,
 			_countof(shader_resource_views),
-			pixel_shaders[static_cast<int>(ps_type::fog)].Get());
-
-		framebuffers[static_cast<int>(fb_type::fog)]->end(immediate_context.Get());
+			framebuffers[static_cast<int>(fb_type::fog)].get(),
+			offscreen.get(),
+			pixel_shaders[static_cast<int>(ps_type::fog)].Get());	
 	}
 	
 	// カゲロウ
@@ -451,34 +403,32 @@ void scene_final::render(float elapsed_time)
 		ID3D11ShaderResourceView* shader_resource_views[]{
 			framebuffers[static_cast<int>(fb_type::ssao)]->shader_resource_views[0].Get(),
 			framebuffers[static_cast<int>(fb_type::ssao)]->shader_resource_views[1].Get(),
-			framebuffers[static_cast<int>(fb_type::fog)]->shader_resource_views[0].Get() };
-
-		framebuffers[static_cast<int>(fb_type::heat_haze)]->clear(immediate_context.Get());
-		framebuffers[static_cast<int>(fb_type::heat_haze)]->begin(immediate_context.Get());
-
-		offscreen->render(
+			framebuffers[static_cast<int>(fb_type::fog)]->shader_resource_views[0].Get() 
+		};
+		render_frame_buffer(
 			immediate_context.Get(),
 			shader_resource_views,
-			0,
 			_countof(shader_resource_views),
+			framebuffers[static_cast<int>(fb_type::heat_haze)].get(),
+			offscreen.get(),
 			pixel_shaders[static_cast<int>(ps_type::heat_haze)].Get());
-
-		framebuffers[static_cast<int>(fb_type::heat_haze)]->end(immediate_context.Get());
 	}
 
 	// ブルーム描画
 	{
-		framebuffers[static_cast<int>(fb_type::bloom)]->begin(immediate_context.Get());
-	
 		bloomer->make(immediate_context.Get(), framebuffers[static_cast<int>(fb_type::heat_haze)]->shader_resource_views[0].Get());
 		ID3D11ShaderResourceView* shader_resource_views[] =
 		{
 			framebuffers[static_cast<int>(fb_type::heat_haze)]->shader_resource_views[0].Get(),
 			bloomer->shader_resource_view(),
 		};
-		offscreen->render(immediate_context.Get(), shader_resource_views, 0, 2, pixel_shaders[static_cast<int>(ps_type::bloom)].Get());
-
-		framebuffers[static_cast<int>(fb_type::bloom)]->end(immediate_context.Get());
+		render_frame_buffer(
+			immediate_context.Get(),
+			shader_resource_views,
+			_countof(shader_resource_views),
+			framebuffers[static_cast<int>(fb_type::bloom)].get(),
+			offscreen.get(),
+			pixel_shaders[static_cast<int>(ps_type::bloom)].Get());
 	}
 
 	// カラーフィルター
@@ -488,12 +438,57 @@ void scene_final::render(float elapsed_time)
 		0, 1,
 		pixel_shaders[static_cast<int>(ps_type::color_filter)].Get());
 
-	
 	draw_imgui();
 }
 
+// 影初期設定
+void final_scene::initialize_shadowmap()
+{
+	D3D11_TEXTURE2D_DESC texture2d_desc{};
+	texture2d_desc.Width = SHADOWMAP_WIDTH;
+	texture2d_desc.Height = SHADOWMAP_HEIGHT;
+	texture2d_desc.MipLevels = 1;
+	texture2d_desc.ArraySize = 1;
+	texture2d_desc.Format = DXGI_FORMAT_R32_TYPELESS;
+	texture2d_desc.SampleDesc.Count = 1;
+	texture2d_desc.SampleDesc.Quality = 0;
+	texture2d_desc.Usage = D3D11_USAGE_DEFAULT;
+	texture2d_desc.BindFlags = D3D11_BIND_DEPTH_STENCIL | D3D11_BIND_SHADER_RESOURCE;
+	texture2d_desc.CPUAccessFlags = 0;
+	texture2d_desc.MiscFlags = 0;
+
+	for (int index = 0; index < shadow_buffer_size; ++index)
+	{
+		HRESULT hr;
+		Microsoft::WRL::ComPtr<ID3D11Texture2D> depth_buffer{};
+		hr = device->CreateTexture2D(&texture2d_desc, NULL, depth_buffer.GetAddressOf());
+		_ASSERT_EXPR(SUCCEEDED(hr), hr_trace(hr));
+
+		//	深度ステンシルビュー生成
+		D3D11_DEPTH_STENCIL_VIEW_DESC depth_stencil_view_desc{};
+		depth_stencil_view_desc.Format = DXGI_FORMAT_D32_FLOAT;
+		depth_stencil_view_desc.ViewDimension = D3D11_DSV_DIMENSION_TEXTURE2D;
+		depth_stencil_view_desc.Texture2D.MipSlice = 0;
+		hr = device->CreateDepthStencilView(depth_buffer.Get(),
+			&depth_stencil_view_desc,
+			shadowmap_depth_stencil_views[index].GetAddressOf());
+		_ASSERT_EXPR(SUCCEEDED(hr), hr_trace(hr));
+
+		//	シェーダーリソースビュー生成
+		D3D11_SHADER_RESOURCE_VIEW_DESC shader_resource_view_desc{};
+		shader_resource_view_desc.Format = DXGI_FORMAT_R32_FLOAT;
+		shader_resource_view_desc.ViewDimension = D3D11_SRV_DIMENSION_TEXTURE2D;
+		shader_resource_view_desc.Texture2D.MostDetailedMip = 0;
+		shader_resource_view_desc.Texture2D.MipLevels = 1;
+		hr = device->CreateShaderResourceView(depth_buffer.Get(),
+			&shader_resource_view_desc,
+			shadowmap_shader_resource_views[index].GetAddressOf());
+		_ASSERT_EXPR(SUCCEEDED(hr), hr_trace(hr));
+	}
+}
+
 // 影生成
-void scene_final::render_shadow(float elapsed_time)
+void final_scene::render_shadow(float elapsed_time)
 {
 	float aspect_ratio, fov_y{ DirectX::XMConvertToRadians(45.0f) };
 	{
@@ -672,12 +667,12 @@ void scene_final::render_shadow(float elapsed_time)
 		immediate_context->OMSetDepthStencilState(render_states->get_depth_stencil_state(depth_state::test_and_write), 0);
 
 		//	モデル描画
-		stage_model->render(immediate_context.Get(), transform, nodes, true);
+		models[0].model->render(immediate_context.Get(), models[0].transform, models[0].node, true);
 	}
 }
 
 // ImGui描画処理
-void scene_final::draw_imgui()
+void final_scene::draw_imgui()
 {
 	// シェーダーGUI
 	DirectX::XMFLOAT2 pos = { 1420.0f, 0.0f };
@@ -687,7 +682,7 @@ void scene_final::draw_imgui()
 	if (ImGui::Begin(u8"Shader"))
 	{
 		ImGui::SetNextTreeNodeOpen(true, ImGuiSetCond_Once);
-		ImGui::Text("FPS : %.2f", average_time);
+		ImGui::Text("FPS : %.2f", timer.calc_fps());
 		
 		ImGui::SetNextTreeNodeOpen(true, ImGuiSetCond_Once);
 		// FXAA
@@ -766,12 +761,19 @@ void scene_final::draw_imgui()
 	{
 		ImGui::SetNextTreeNodeOpen(true, ImGuiSetCond_Once);
 		// Stage
-		if (ImGui::TreeNode("Stage"))
+		if (ImGui::TreeNode("Models"))
 		{
-			ImGui::SliderFloat3("Scale", &scale.x, -5.0f, 5.0f);
-			ImGui::SliderFloat3("Rotation", &angle.x, -5.0f, 5.0f);
-			ImGui::SliderFloat3("Translation", &position.x, -5.0f, 5.0f);
-
+			for (std::size_t i = 0; i < models.size(); ++i)
+			{
+				if (ImGui::TreeNode((std::string("model_") + std::to_string(i)).data()))
+				{
+					auto& model = models[i];
+					ImGui::SliderFloat3((std::string("Scale") + std::to_string(i)).data(), &models[i].scale.x, -10.0f, +10.0f);
+					ImGui::SliderFloat3((std::string("Rotation") + std::to_string(i)).data(), &models[i].angle.x, -10.0f, +10.0f);
+					ImGui::SliderFloat3((std::string("Translation") + std::to_string(i)).data(), &models[i].position.x, -10.0f, +10.0f);
+					ImGui::TreePop();
+				}
+			}
 			ImGui::TreePop();
 		}
 	}

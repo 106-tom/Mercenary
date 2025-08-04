@@ -30,14 +30,8 @@ public:
     // 終了化
     void finalize();
 
-    // ガベージコレクション
-    void garbage_collect();
-
     // 読み込み中のリソースが読み込み完了するまで待つ
     void wait_on_pending();
-
-    // モデルリソース読み込み非同期
-    std::shared_ptr<model_resource> load_model_resource_async(const char* filename);
 
     // モデルリソース読み込み
     std::shared_ptr<model_resource> load_model_resource(const char* filename, bool instancing = false);

@@ -25,8 +25,8 @@ public:
     void clear();
 
     // 次シーン設定
-    void change_scene(base_scene* scene);
+    void change_scene(scene_base* scene);
 
-    base_scene* current_scene = nullptr; // 現在シーン
-    base_scene* next_scene = nullptr;    // 次シーン
+    scene_base* current_scene = nullptr; // 現在シーン
+    scene_base* next_scene = nullptr;    // 次シーン
 };

@@ -2,7 +2,6 @@
 
 #include "gltf_model.h"
 
-#include "System/Collision/raycast.h"
 #include "System/Common/misc.h"
 
 model::model(std::shared_ptr<model_resource> resource) 
@@ -429,7 +428,7 @@ void model::render(
             );
         }
         immediate_context->UpdateSubresource(resource->primitive_joint_cbuffer.Get(), 0, 0, &primitive_joint_data, 0, 0);
-        immediate_context->VSSetConstantBuffers(2, 1, resource->primitive_joint_cbuffer.GetAddressOf());
+        immediate_context->VSSetConstantBuffers(1, 1, resource->primitive_joint_cbuffer.GetAddressOf());
     }
 
     if (node.mesh > -1)

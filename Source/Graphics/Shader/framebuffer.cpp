@@ -1,4 +1,6 @@
 #include "framebuffer.h"
+#include "fullscreen_quad.h"
+
 #include "System/Common/misc.h"
 
 framebuffer::framebuffer(ID3D11Device* device, uint32_t width, uint32_t height, bool use_depth)

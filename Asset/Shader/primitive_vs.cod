@@ -16,8 +16,7 @@
 //   float4 light_direction;            // Offset:  336 Size:    16 [unused]
 //   float4 light_color;                // Offset:  352 Size:    16 [unused]
 //   float time;                        // Offset:  368 Size:     4 [unused]
-//   float cloud_time;                  // Offset:  372 Size:     4 [unused]
-//   float2 dummy;                      // Offset:  376 Size:     8 [unused]
+//   float3 dummy;                      // Offset:  372 Size:    12 [unused]
 //
 // }
 //
@@ -26,7 +25,7 @@
 //
 // Name                                 Type  Format         Dim      HLSL Bind  Count
 // ------------------------------ ---------- ------- ----------- -------------- ------
-// SCENE_CONSTANT_BUFFER             cbuffer      NA          NA            cb1      1 
+// SCENE_CONSTANT_BUFFER             cbuffer      NA          NA            cb2      1 
 //
 //
 //
@@ -47,7 +46,7 @@
 //
 vs_5_0
 dcl_globalFlags refactoringAllowed | skipOptimization
-dcl_constantbuffer CB1[12], immediateIndexed
+dcl_constantbuffer CB2[12], immediateIndexed
 dcl_input v0.xyzw
 dcl_input v1.xyzw
 dcl_output_siv o0.xyzw, position
@@ -61,12 +60,12 @@ dcl_temps 2
 //   o0.x <- <main return value>.position.x; o0.y <- <main return value>.position.y; o0.z <- <main return value>.position.z; o0.w <- <main return value>.position.w
 //
 #line 7 "C:\Users\2220003\Desktop\Experiment\Experiment-master\HLSL\primitive_vs.hlsl"
-mul r0.xyzw, v0.xxxx, cb1[8].xyzw
-mul r1.xyzw, v0.yyyy, cb1[9].xyzw
+mul r0.xyzw, v0.xxxx, cb2[8].xyzw
+mul r1.xyzw, v0.yyyy, cb2[9].xyzw
 add r0.xyzw, r0.xyzw, r1.xyzw
-mul r1.xyzw, v0.zzzz, cb1[10].xyzw
+mul r1.xyzw, v0.zzzz, cb2[10].xyzw
 add r0.xyzw, r0.xyzw, r1.xyzw
-mul r1.xyzw, v0.wwww, cb1[11].xyzw
+mul r1.xyzw, v0.wwww, cb2[11].xyzw
 add r0.xyzw, r0.xyzw, r1.xyzw  // r0.x <- vout.position.x; r0.y <- vout.position.y; r0.z <- vout.position.z; r0.w <- vout.position.w
 
 #line 8

@@ -66,7 +66,6 @@ bloom::bloom(ID3D11Device* device, uint32_t width, uint32_t height)
 	buffer_desc.StructureByteStride = 0;
 	hr = device->CreateBuffer(&buffer_desc, nullptr, constant_buffer.GetAddressOf());
 	_ASSERT_EXPR(SUCCEEDED(hr), hr_trace(hr));
-
 }
 
 void bloom::make(ID3D11DeviceContext* immediate_context, ID3D11ShaderResourceView* color_map)
@@ -86,7 +85,7 @@ void bloom::make(ID3D11DeviceContext* immediate_context, ID3D11ShaderResourceVie
 	immediate_context->OMGetBlendState(cached_blend_state.GetAddressOf(), blend_factor, &sample_mask);
 
 	Microsoft::WRL::ComPtr<ID3D11Buffer>  cached_constant_buffer;
-	immediate_context->PSGetConstantBuffers(8, 1, cached_constant_buffer.GetAddressOf());
+	immediate_context->PSGetConstantBuffers(12, 1, cached_constant_buffer.GetAddressOf());
 
 	// Bind states
 	immediate_context->OMSetDepthStencilState(depth_stencil_state.Get(), 0);
@@ -97,7 +96,7 @@ void bloom::make(ID3D11DeviceContext* immediate_context, ID3D11ShaderResourceVie
 	data.bloom_extraction_threshold = bloom_extraction_threshold;
 	data.bloom_intensity = bloom_intensity;
 	immediate_context->UpdateSubresource(constant_buffer.Get(), 0, 0, &data, 0, 0);
-	immediate_context->PSSetConstantBuffers(8, 1, constant_buffer.GetAddressOf());
+	immediate_context->PSSetConstantBuffers(12, 1, constant_buffer.GetAddressOf());
 
 	// Extracting bright color
 	glow_extraction->clear(immediate_context, 0, 0, 0, 1);

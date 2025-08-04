@@ -87,13 +87,13 @@
     <ClCompile Include="Source\Input\game_pad.cpp">
       <Filter>Sources\Input</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Scene\scene_loading.cpp">
+    <ClCompile Include="Source\Scene\loading_scene.cpp">
       <Filter>Sources\Scene</Filter>
     </ClCompile>
     <ClCompile Include="Source\Scene\scene_manager.cpp">
       <Filter>Sources\Scene</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Scene\scene_final.cpp">
+    <ClCompile Include="Source\Scene\final_scene.cpp">
       <Filter>Sources\Scene</Filter>
     </ClCompile>
     <ClCompile Include="Source\imgui\imgui.cpp">
@@ -183,9 +183,6 @@
     <ClCompile Include="Source\System\Collision\collision_mesh.cpp">
       <Filter>Sources\System\Collision</Filter>
     </ClCompile>
-    <ClCompile Include="Source\System\Collision\raycast.cpp">
-      <Filter>Sources\System\Collision</Filter>
-    </ClCompile>
     <ClCompile Include="Source\System\Common\imgui_renderer.cpp">
       <Filter>Sources\System\Common</Filter>
     </ClCompile>
@@ -207,7 +204,7 @@
     <ClCompile Include="Source\System\Resource\resource_manager.cpp">
       <Filter>Sources\System\Resource</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Scene\scene_light.cpp">
+    <ClCompile Include="Source\Scene\default_scene.cpp">
       <Filter>Sources\Scene</Filter>
     </ClCompile>
   </ItemGroup>
@@ -218,13 +215,13 @@
     <ClInclude Include="Source\Scene\scene.h">
       <Filter>Sources\Scene</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Scene\scene_loading.h">
+    <ClInclude Include="Source\Scene\loading_scene.h">
       <Filter>Sources\Scene</Filter>
     </ClInclude>
     <ClInclude Include="Source\Scene\scene_manager.h">
       <Filter>Sources\Scene</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Scene\scene_final.h">
+    <ClInclude Include="Source\Scene\final_scene.h">
       <Filter>Sources\Scene</Filter>
     </ClInclude>
     <ClInclude Include="Source\imgui\imconfig.h">
@@ -299,9 +296,6 @@
     <ClInclude Include="Source\Graphics\Shader\particle_system.h">
       <Filter>Sources\Graphics\Shader</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Graphics\Shader\sky_map.h">
-      <Filter>Sources\Graphics\Shader</Filter>
-    </ClInclude>
     <ClInclude Include="Source\Graphics\Sprite\sprite.h">
       <Filter>Sources\Graphics\Sprite</Filter>
     </ClInclude>
@@ -318,9 +312,6 @@
       <Filter>Sources\System\Collision</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Collision\collision_mesh.h">
-      <Filter>Sources\System\Collision</Filter>
-    </ClInclude>
-    <ClInclude Include="Source\System\Collision\raycast.h">
       <Filter>Sources\System\Collision</Filter>
     </ClInclude>
     <ClInclude Include="Source\System\Common\high_resolution_timer.h">
@@ -347,8 +338,11 @@
     <ClInclude Include="Source\System\Resource\resource_manager.h">
       <Filter>Sources\System\Resource</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Scene\scene_light.h">
+    <ClInclude Include="Source\Scene\default_scene.h">
       <Filter>Sources\Scene</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Graphics\Shader\sky_map.h">
+      <Filter>Sources\Graphics\Sprite</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -359,9 +353,6 @@
       <Filter>HLSL\Shader</Filter>
     </None>
     <None Include="HLSL\fullscreen_quad.hlsli">
-      <Filter>HLSL\Shader</Filter>
-    </None>
-    <None Include="HLSL\shading_functions.hlsli">
       <Filter>HLSL\Shader</Filter>
     </None>
     <None Include="HLSL\sky_map.hlsli">
@@ -382,14 +373,17 @@
     <None Include="HLSL\shape.hlsli">
       <Filter>HLSL\Model\primitive</Filter>
     </None>
-    <None Include="HLSL\noise.hlsli">
-      <Filter>HLSL\Shader</Filter>
-    </None>
     <None Include="HLSL\geometry_particle.hlsli">
       <Filter>HLSL\Shader</Filter>
     </None>
     <None Include="HLSL\bloom.hlsli">
       <Filter>HLSL\Shader</Filter>
+    </None>
+    <None Include="HLSL\noise.hlsli">
+      <Filter>HLSL\Common</Filter>
+    </None>
+    <None Include="HLSL\shading_functions.hlsli">
+      <Filter>HLSL\Common</Filter>
     </None>
   </ItemGroup>
   <ItemGroup>

@@ -16,8 +16,7 @@
 //   float4 light_direction;            // Offset:  336 Size:    16 [unused]
 //   float4 light_color;                // Offset:  352 Size:    16 [unused]
 //   float time;                        // Offset:  368 Size:     4 [unused]
-//   float cloud_time;                  // Offset:  372 Size:     4 [unused]
-//   float2 dummy;                      // Offset:  376 Size:     8 [unused]
+//   float3 dummy;                      // Offset:  372 Size:    12 [unused]
 //
 // }
 //
@@ -26,7 +25,7 @@
 //
 // Name                                 Type  Format         Dim      HLSL Bind  Count
 // ------------------------------ ---------- ------- ----------- -------------- ------
-// SCENE_CONSTANT_BUFFER             cbuffer      NA          NA            cb1      1 
+// SCENE_CONSTANT_BUFFER             cbuffer      NA          NA            cb2      1 
 //
 //
 //
@@ -49,7 +48,7 @@
 // TEXCOORD                 0   xy          2     NONE   float   xy  
 //
 gs_4_0
-dcl_constantbuffer CB1[8], immediateIndexed
+dcl_constantbuffer CB2[8], immediateIndexed
 dcl_input v[1][0].xyz
 dcl_input v[1][1].xy
 dcl_input v[1][2].xyzw
@@ -70,12 +69,12 @@ dcl_maxout 4
 //   v[0][3].x <- gin[0].param.x; v[0][3].y <- gin[0].param.y; v[0][3].z <- gin[0].param.z; v[0][3].w <- gin[0].param.w
 //
 #line 9 "C:\Users\2220003\Desktop\Experiment\Experiment-master\HLSL\geometry_particle_gs.hlsl"
-mul r0.xyzw, cb1[0].xyzw, v[0][0].xxxx
-mul r1.xyzw, cb1[1].xyzw, v[0][0].yyyy
+mul r0.xyzw, cb2[0].xyzw, v[0][0].xxxx
+mul r1.xyzw, cb2[1].xyzw, v[0][0].yyyy
 add r0.xyzw, r0.xyzw, r1.xyzw
-mul r1.xyzw, cb1[2].xyzw, v[0][0].zzzz
+mul r1.xyzw, cb2[2].xyzw, v[0][0].zzzz
 add r0.xyzw, r0.xyzw, r1.xyzw
-mul r1.xyzw, cb1[3].xyzw, l(1.000000, 1.000000, 1.000000, 1.000000)
+mul r1.xyzw, cb2[3].xyzw, l(1.000000, 1.000000, 1.000000, 1.000000)
 add r0.xyzw, r0.xyzw, r1.xyzw  // r0.x <- pos.x; r0.y <- pos.y; r0.z <- pos.z; r0.w <- pos.w
 
 #line 12
@@ -148,12 +147,12 @@ mul r6.y, r3.w, r1.x  // r6.y <- uv.y
 mov r1.xyzw, v[0][2].xyzw  // r1.x <- pout.color.x; r1.y <- pout.color.y; r1.z <- pout.color.z; r1.w <- pout.color.w
 
 #line 35
-mul r7.xyzw, r2.xxxx, cb1[4].xyzw
-mul r8.xyzw, r2.yyyy, cb1[5].xyzw
+mul r7.xyzw, r2.xxxx, cb2[4].xyzw
+mul r8.xyzw, r2.yyyy, cb2[5].xyzw
 add r7.xyzw, r7.xyzw, r8.xyzw
-mul r8.xyzw, r2.zzzz, cb1[6].xyzw
+mul r8.xyzw, r2.zzzz, cb2[6].xyzw
 add r7.xyzw, r7.xyzw, r8.xyzw
-mul r2.xyzw, r2.wwww, cb1[7].xyzw
+mul r2.xyzw, r2.wwww, cb2[7].xyzw
 add r2.xyzw, r2.xyzw, r7.xyzw  // r2.x <- pout.position.x; r2.y <- pout.position.y; r2.z <- pout.position.z; r2.w <- pout.position.w
 
 #line 36
@@ -170,12 +169,12 @@ emit
 mov r1.xyzw, v[0][2].xyzw
 
 #line 40
-mul r2.xyzw, r5.xxxx, cb1[4].xyzw
-mul r7.xyzw, r5.yyyy, cb1[5].xyzw
+mul r2.xyzw, r5.xxxx, cb2[4].xyzw
+mul r7.xyzw, r5.yyyy, cb2[5].xyzw
 add r2.xyzw, r2.xyzw, r7.xyzw
-mul r7.xyzw, r5.zzzz, cb1[6].xyzw
+mul r7.xyzw, r5.zzzz, cb2[6].xyzw
 add r2.xyzw, r2.xyzw, r7.xyzw
-mul r5.xyzw, r5.wwww, cb1[7].xyzw
+mul r5.xyzw, r5.wwww, cb2[7].xyzw
 add r2.xyzw, r2.xyzw, r5.xyzw  // r2.x <- pout.position.x; r2.y <- pout.position.y; r2.z <- pout.position.z; r2.w <- pout.position.w
 
 #line 41
@@ -192,12 +191,12 @@ emit
 mov r1.xyzw, v[0][2].xyzw
 
 #line 46
-mul r2.xyzw, r4.xxxx, cb1[4].xyzw
-mul r5.xyzw, r4.yyyy, cb1[5].xyzw
+mul r2.xyzw, r4.xxxx, cb2[4].xyzw
+mul r5.xyzw, r4.yyyy, cb2[5].xyzw
 add r2.xyzw, r2.xyzw, r5.xyzw
-mul r5.xyzw, r4.zzzz, cb1[6].xyzw
+mul r5.xyzw, r4.zzzz, cb2[6].xyzw
 add r2.xyzw, r2.xyzw, r5.xyzw
-mul r4.xyzw, r4.wwww, cb1[7].xyzw
+mul r4.xyzw, r4.wwww, cb2[7].xyzw
 add r2.xyzw, r2.xyzw, r4.xyzw  // r2.x <- pout.position.x; r2.y <- pout.position.y; r2.z <- pout.position.z; r2.w <- pout.position.w
 
 #line 47
@@ -214,12 +213,12 @@ emit
 mov r1.xyzw, v[0][2].xyzw
 
 #line 52
-mul r2.xyzw, r0.xxxx, cb1[4].xyzw
-mul r4.xyzw, r0.yyyy, cb1[5].xyzw
+mul r2.xyzw, r0.xxxx, cb2[4].xyzw
+mul r4.xyzw, r0.yyyy, cb2[5].xyzw
 add r2.xyzw, r2.xyzw, r4.xyzw
-mul r4.xyzw, r0.zzzz, cb1[6].xyzw
+mul r4.xyzw, r0.zzzz, cb2[6].xyzw
 add r2.xyzw, r2.xyzw, r4.xyzw
-mul r0.xyzw, r0.wwww, cb1[7].xyzw
+mul r0.xyzw, r0.wwww, cb2[7].xyzw
 add r0.xyzw, r0.xyzw, r2.xyzw  // r0.x <- pout.position.x; r0.y <- pout.position.y; r0.z <- pout.position.z; r0.w <- pout.position.w
 
 #line 53

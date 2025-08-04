@@ -5,7 +5,7 @@ struct VS_OUT
 };
 
 //カラーフィルター用定数バッファ
-cbuffer color_filter_constant_buffer : register(b3)
+cbuffer color_filter_constant_buffer : register(b5)
 {
 	float	hueShift;	// 色相調整
 	float	saturation;	// 彩度調整
@@ -14,7 +14,7 @@ cbuffer color_filter_constant_buffer : register(b3)
 };
 
 // ヴィネット用定数バッファ
-cbuffer vignette_constant_buffer : register(b4)
+cbuffer vignette_constant_buffer : register(b6)
 {
 	float4 vignette_color;      // ヴィネットの色
 	float  vignette_intensity;  // ヴィネットの強度

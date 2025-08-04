@@ -14,10 +14,10 @@
 #include "System/Common/misc.h"
 
 // ローディングシーン
-class scene_loading : public base_scene
+class scene_loading : public scene_base
 {
 public:
-	scene_loading(base_scene* next_scene) : next_scene(next_scene) {}
+	scene_loading(scene_base* next_scene) : next_scene(next_scene) {}
 	scene_loading() = default;
 	~scene_loading() override = default;
 
@@ -77,7 +77,7 @@ private:
 
 ///---------------------- シーン関係 ----------------------///
 
-	base_scene* next_scene = nullptr; // 切り替え先のシーン
+	scene_base* next_scene = nullptr; // 切り替え先のシーン
 	std::unique_ptr<std::thread> thread = nullptr;     // スレッド
 
 ///---------------------- グラフィックス関係 ----------------------///

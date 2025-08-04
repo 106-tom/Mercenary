@@ -7,12 +7,15 @@
 #include <wrl.h>
 #include <memory>
 
+#include "Graphics/Shader/framebuffer.h"
+#include "Graphics/Shader/fullscreen_quad.h"
+
 // シーンの基底クラス
-class base_scene
+class scene_base
 {
 public:
-    base_scene() {}
-    virtual ~base_scene() {}
+    scene_base() {}
+    virtual ~scene_base() {}
 
     // 初期化
     virtual void initialize() = 0;
@@ -34,6 +37,23 @@ public:
 
     // シーン遷移準備完了設定
     void set_ready() { ready = true; }
+
+    // オフスクリーンレンダリング
+    void render_frame_buffer(
+        ID3D11DeviceContext* dc,
+        ID3D11ShaderResourceView** srv,
+        uint32_t count,
+        framebuffer* fb,
+        fullscreen_quad* fq,
+        ID3D11PixelShader* ps)
+    {
+        fb->clear(dc);
+        fb->begin(dc);
+
+        fq->render(dc, srv, 0, count, ps);
+      
+        fb->end(dc);
+    }
 
 private:
     bool ready = false; // シーン遷移準備完了かどうか

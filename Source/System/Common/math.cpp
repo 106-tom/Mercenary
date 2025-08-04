@@ -2,11 +2,13 @@
 
 #include <stdlib.h>
 
+// 線形補完
 float math::lerp(float a, float b, float t)
 {
     return a * (1.0f - t) + (b * t);
 }
 
+// 指定範囲のランダム値を計算する
 float math::random_range(float min, float max)
 {
     //0.0 ~ 1.0の間までのランダム値
@@ -17,8 +19,8 @@ float math::random_range(float min, float max)
 }
 
 // 2点間の距離計算
-float math::calc_length(DirectX::XMVECTOR vec1, DirectX::XMVECTOR vec2)
+float math::calc_two_point_distance(DirectX::XMVECTOR Point1, DirectX::XMVECTOR Point2)
 {
-    DirectX::XMVECTOR Vec = DirectX::XMVectorSubtract(vec1, vec2);
-    return DirectX::XMVectorGetX(DirectX::XMVector3Length(Vec));
+    DirectX::XMVECTOR Distance = DirectX::XMVectorSubtract(Point1, Point2);
+    return DirectX::XMVectorGetX(DirectX::XMVector3Length(Distance));
 }

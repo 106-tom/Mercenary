@@ -23,7 +23,7 @@ struct PS_IN
     float2 texcoord : TEXCOORD;
 };
 
-cbuffer GEOMETRY_PARTICLE_DATA : register(b8)
+cbuffer GEOMETRY_PARTICLE_DATA : register(b13)
 {
     float2 size; //  パーティクルの大きさ
     float2 particle_dummy;

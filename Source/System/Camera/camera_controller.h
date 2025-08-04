@@ -58,13 +58,15 @@ public:
 
     // 注視点設定
     void set_target(const DirectX::XMFLOAT3& target) { this->target = target; }
-    DirectX::XMFLOAT3& get_eye() { return eye; }
     // 注視点取得
     const DirectX::XMFLOAT3& get_target() const { return target; };
+    // 視点取得
+    DirectX::XMFLOAT3& get_eye() { return eye; }
     // 角度取得
     void set_angle(const float& angle) { this->angle.y = angle; }
 
 private:
+    // X,Y軸
     float axis_x = 0.0f;
     float axis_y = 0.0f;
 
@@ -87,7 +89,8 @@ private:
     DirectX::XMFLOAT3 focus = { 0.0f, 0.0f, 0.0f };
     DirectX::XMFLOAT3 up    = { 0.0f, 0.0f, 0.0f };
 
-    float distance = 0.0f;
+    float distance_eye_to_target = 0.0f; // 視点から注視点までの距離
+    // X,Y回転角
     float angleX   = 0.0f;
     float angleY   = 0.0f;
 };

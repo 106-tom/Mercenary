@@ -20,7 +20,7 @@ void camera_controller::SyncCameraToController(const camera& camera)
     DirectX::XMVECTOR Focus = DirectX::XMLoadFloat3(&focus);
     DirectX::XMVECTOR Vec = DirectX::XMVectorSubtract(Focus, Eye);
     DirectX::XMVECTOR Distance = DirectX::XMVector3Length(Vec);
-    DirectX::XMStoreFloat(&distance, Distance);
+    DirectX::XMStoreFloat(&distance_eye_to_target, Distance);
 
     // 回転角度を算出
     const DirectX::XMFLOAT3& front = camera.get_front();
@@ -91,7 +91,7 @@ void camera_controller::update(float elapsed_time)
     else if (io.MouseDown[2])
     {
         // 平行移動
-        float s = distance * 0.035f;
+        float s = distance_eye_to_target * 0.035f;
         float x = moveX * s;
         float y = moveY * s;
 
@@ -107,13 +107,13 @@ void camera_controller::update(float elapsed_time)
     else if (io.MouseDown[0] && io.MouseDown[1])
     {
         // ズーム
-        distance += (-moveY - moveX) * distance * 0.1f;
+        distance_eye_to_target += (-moveY - moveX) * distance_eye_to_target * 0.1f;
     }
     // マウスホイール
     else if (io.MouseWheel != 0)
     {
         // ズーム
-        distance -= io.MouseWheel * distance * 0.1f;
+        distance_eye_to_target -= io.MouseWheel * distance_eye_to_target * 0.1f;
     }
 
     float sx = ::sinf(angleX);
@@ -127,7 +127,7 @@ void camera_controller::update(float elapsed_time)
     DirectX::XMVECTOR Up = DirectX::XMVector3Cross(Right, Front);
     // カメラの視点＆注視点を算出
     DirectX::XMVECTOR Focus = DirectX::XMLoadFloat3(&focus);
-    DirectX::XMVECTOR Distance = DirectX::XMVectorSet(distance, distance, distance, 0.0f);
+    DirectX::XMVECTOR Distance = DirectX::XMVectorSet(distance_eye_to_target, distance_eye_to_target, distance_eye_to_target, 0.0f);
     DirectX::XMVECTOR Eye = DirectX::XMVectorSubtract(Focus, DirectX::XMVectorMultiply(Front, Distance));
     // ビュー行列からワールド行列を算出
     DirectX::XMMATRIX View = DirectX::XMMatrixLookAtLH(Eye, Focus, Up);

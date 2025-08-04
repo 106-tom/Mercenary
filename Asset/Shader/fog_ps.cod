@@ -16,8 +16,7 @@
 //   float4 light_direction;            // Offset:  336 Size:    16 [unused]
 //   float4 light_color;                // Offset:  352 Size:    16 [unused]
 //   float time;                        // Offset:  368 Size:     4
-//   float cloud_time;                  // Offset:  372 Size:     4 [unused]
-//   float2 dummy;                      // Offset:  376 Size:     8 [unused]
+//   float3 dummy;                      // Offset:  372 Size:    12 [unused]
 //
 // }
 //
@@ -41,8 +40,8 @@
 // ------------------------------ ---------- ------- ----------- -------------- ------
 // sampler_states[4]                 sampler      NA          NA             s4      1 
 // texture_maps[0]                   texture  float4          2d             t0      1 
-// SCENE_CONSTANT_BUFFER             cbuffer      NA          NA            cb1      1 
-// FOG_CONSTANT_BUFFER               cbuffer      NA          NA            cb9      1 
+// SCENE_CONSTANT_BUFFER             cbuffer      NA          NA            cb2      1 
+// FOG_CONSTANT_BUFFER               cbuffer      NA          NA            cb4      1 
 //
 //
 //
@@ -62,8 +61,8 @@
 //
 ps_5_0
 dcl_globalFlags refactoringAllowed | skipOptimization
-dcl_constantbuffer CB1[24], immediateIndexed
-dcl_constantbuffer CB9[3], immediateIndexed
+dcl_constantbuffer CB2[24], immediateIndexed
+dcl_constantbuffer CB4[3], immediateIndexed
 dcl_sampler s4, mode_default
 dcl_resource_texture2d (float,float,float,float) t0
 dcl_input_ps linear v1.xy
@@ -99,12 +98,12 @@ mov r0.x, r0.x  // r0.x <- position.z
 itof r0.w, l(1)  // r0.w <- position.w
 
 #line 52
-mul r1.xyzw, r0.yyyy, cb1[16].xyzw
-mul r2.xyzw, r0.zzzz, cb1[17].xyzw
+mul r1.xyzw, r0.yyyy, cb2[16].xyzw
+mul r2.xyzw, r0.zzzz, cb2[17].xyzw
 add r1.xyzw, r1.xyzw, r2.xyzw
-mul r2.xyzw, r0.xxxx, cb1[18].xyzw
+mul r2.xyzw, r0.xxxx, cb2[18].xyzw
 add r1.xyzw, r1.xyzw, r2.xyzw
-mul r0.xyzw, r0.wwww, cb1[19].xyzw
+mul r0.xyzw, r0.wwww, cb2[19].xyzw
 add r0.xyzw, r0.xyzw, r1.xyzw  // r0.w <- position.w; r0.x <- position.x; r0.y <- position.y; r0.z <- position.z
 
 #line 53
@@ -114,17 +113,17 @@ div r0.xyz, r0.xyzx, r0.wwww
 mov r0.xyz, r0.xyzx  // r0.x <- v.x; r0.y <- v.y; r0.z <- v.z
 
 #line 56
-mov r1.xyz, cb1[20].yxzy  // r1.x <- o.y; r1.y <- o.x; r1.z <- o.z
+mov r1.xyz, cb2[20].yxzy  // r1.x <- o.y; r1.y <- o.x; r1.z <- o.z
 
 #line 59
 mov r1.yzw, -r1.yyxz
 add r1.yzw, r0.xxyz, r1.yyzw  // r1.y <- d.x; r1.z <- d.y; r1.w <- d.z
 
 #line 60
-mov r0.w, cb9[1].x  // r0.w <- b
+mov r0.w, cb4[1].x  // r0.w <- b
 
 #line 61
-mov r2.x, cb9[1].y  // r2.x <- c
+mov r2.x, cb4[1].y  // r2.x <- c
 
 #line 62
 nop 
@@ -169,7 +168,7 @@ sqrt r1.x, r1.x  // r1.x <- distance
 #line 68
 itof r1.y, l(1)
 itof r1.z, l(0)
-mov r1.w, -cb9[1].z
+mov r1.w, -cb4[1].z
 add r1.z, r1.w, r1.z
 add r1.w, r1.w, r1.x
 div r1.z, l(1.000000, 1.000000, 1.000000, 1.000000), r1.z
@@ -186,7 +185,7 @@ mul r1.y, r1.y, r1.z
 add r0.w, r0.w, r1.y
 
 #line 71
-mov r1.y, -cb9[1].w
+mov r1.y, -cb4[1].w
 add r1.x, r1.y, r1.x
 max r1.x, r1.x, l(0.000000)
 mul r1.x, r1.x, l(-0.100000)
@@ -200,16 +199,16 @@ mul r1.x, r1.y, r1.x
 add r0.w, r0.w, r1.x
 
 #line 74
-mov r1.xyz, cb9[0].xyzx  // r1.x <- color.x; r1.y <- color.y; r1.z <- color.z
+mov r1.xyz, cb4[0].xyzx  // r1.x <- color.x; r1.y <- color.y; r1.z <- color.z
 
 #line 75
-mov r1.w, cb9[0].w  // r1.w <- fog_intensity
+mov r1.w, cb4[0].w  // r1.w <- fog_intensity
 
 #line 77
-mul r2.x, cb1[23].x, cb9[2].x  // r2.x <- t
+mul r2.x, cb2[23].x, cb4[2].x  // r2.x <- t
 
 #line 78
-mul r0.xyz, r0.xyzx, cb9[2].yyyy  // r0.x <- p.x; r0.y <- p.y; r0.z <- p.z
+mul r0.xyz, r0.xyzx, cb4[2].yyyy  // r0.x <- p.x; r0.y <- p.y; r0.z <- p.z
 
 #line 79
 nop 

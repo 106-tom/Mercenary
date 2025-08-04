@@ -101,9 +101,9 @@ void particle_system::render(ID3D11DeviceContext* immediate_context)
 	particle_constant_buffer cb;
 	cb.size = { 0.1f,0.1f };
 	immediate_context->UpdateSubresource(constant_buffer.Get(), 0, nullptr, &cb, 0, 0);
-	immediate_context->VSSetConstantBuffers(8, 1, constant_buffer.GetAddressOf());
-	immediate_context->GSSetConstantBuffers(8, 1, constant_buffer.GetAddressOf());
-	immediate_context->PSSetConstantBuffers(8, 1, constant_buffer.GetAddressOf());
+	immediate_context->VSSetConstantBuffers(13, 1, constant_buffer.GetAddressOf());
+	immediate_context->GSSetConstantBuffers(13, 1, constant_buffer.GetAddressOf());
+	immediate_context->PSSetConstantBuffers(13, 1, constant_buffer.GetAddressOf());
 
 	//	“_•`‰æÝ’è
 	immediate_context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_POINTLIST);

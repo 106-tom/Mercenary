@@ -16,8 +16,7 @@
 //   float4 light_direction;            // Offset:  336 Size:    16 [unused]
 //   float4 light_color;                // Offset:  352 Size:    16 [unused]
 //   float time;                        // Offset:  368 Size:     4
-//   float cloud_time;                  // Offset:  372 Size:     4 [unused]
-//   float2 dummy;                      // Offset:  376 Size:     8 [unused]
+//   float3 dummy;                      // Offset:  372 Size:    12 [unused]
 //
 // }
 //
@@ -31,7 +30,7 @@
 // texture_maps[0]                   texture  float4          2d             t0      1 
 // texture_maps[1]                   texture  float4          2d             t1      1 
 // texture_maps[2]                   texture  float4          2d             t2      1 
-// SCENE_CONSTANT_BUFFER             cbuffer      NA          NA            cb1      1 
+// SCENE_CONSTANT_BUFFER             cbuffer      NA          NA            cb2      1 
 //
 //
 //
@@ -51,7 +50,7 @@
 //
 ps_5_0
 dcl_globalFlags refactoringAllowed | skipOptimization
-dcl_constantbuffer CB1[24], immediateIndexed
+dcl_constantbuffer CB2[24], immediateIndexed
 dcl_sampler s3, mode_default
 dcl_sampler s4, mode_default
 dcl_resource_texture2d (float,float,float,float) t0
@@ -83,12 +82,12 @@ max r0.y, r0.y, r0.z  // r0.y <- depth
 mov r0.z, l(0.200000)  // r0.z <- freq
 
 #line 25
-mul r1.x, r0.z, cb1[23].x
+mul r1.x, r0.z, cb2[23].x
 mov r1.y, l(0)
 add r1.xy, r1.xyxx, v1.xyxx  // r1.x <- uv_r.x; r1.y <- uv_r.y
 
 #line 26
-mov r0.w, -cb1[23].x
+mov r0.w, -cb2[23].x
 mul r2.y, r0.z, r0.w
 mov r2.x, l(-10.000000)
 add r0.zw, r2.xxxy, v1.xxxy  // r0.z <- uv_g.x; r0.w <- uv_g.y

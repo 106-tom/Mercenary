@@ -1,5 +1,5 @@
-#include "scene_light.h"
-#include "scene_loading.h"
+#include "default_scene.h"
+#include "loading_scene.h"
 #include "scene_manager.h"
 
 #include "imgui/imgui.h"
@@ -12,7 +12,7 @@
 #include "System/Resource/resource_manager.h"
 
 // 初期化処理
-void scene_light::initialize()
+void default_scene::initialize()
 {
 	// リソース取得
 	{
@@ -126,13 +126,21 @@ void scene_light::initialize()
 
 	// モデル作成
 	{
-		mdl_resources[0] = resource_manager::instance().load_model_resource("Asset/Model/TwoSidedPlane.glb");
-		models[0] = std::make_unique<model>(mdl_resources[0]);
-		nodes[0] = mdl_resources[0]->get_nodes();
+		models.resize(2);
 
-		mdl_resources[1] = resource_manager::instance().load_model_resource("Asset/Model/Duck.glb");
-		models[1] = std::make_unique<model>(mdl_resources[1]);
-		nodes[1] = mdl_resources[0]->get_nodes();
+		models[0].mdl_resource = resource_manager::instance().load_model_resource("Asset/Model/Duck.glb");
+		models[0].model = std::make_unique<model>(models[0].mdl_resource);
+		models[0].node = models[0].mdl_resource->get_nodes();
+		models[0].scale    = { 1.0f, 1.0f, 1.0f };
+		models[0].angle    = { 0.0f, 0.0f, 0.0f };
+		models[0].position = { 0.0f, 0.3f, 0.0f };
+
+		models[1].mdl_resource = resource_manager::instance().load_model_resource("Asset/Model/TwoSidedPlane.glb");
+		models[1].model = std::make_unique<model>(models[1].mdl_resource);
+		models[1].node = models[1].mdl_resource->get_nodes();
+		models[1].scale    = { 5.0f, 5.0f, 5.0f };
+		models[1].angle    = { 0.0f, 0.0f, 0.0f };
+		models[1].position = { 0.0f, 0.0f, 0.0f };
 	}
 
 	// カメラ作成
@@ -143,40 +151,28 @@ void scene_light::initialize()
 	}
 }
 
-void scene_light::update(float elapsed_time)
+void default_scene::update(float elapsed_time)
 {
-	// FPS計測
-	{
-		timer.tick();
-		if (++frames, (timer.time_stamp() - elapsed) >= 1.0f)
-		{
-			average_time = static_cast<float>(frames);
-
-			frames = 0;
-			elapsed += 1.0f;
-		}
-	}
-	
 	update_scene_cb();
 
 	update_shadow_cb();
 
-	// ステージモデル
+	// モデル姿勢更新
 	{
-		for (int i = 0; i < 2; ++i)
+		for (auto& model : models)
 		{
-			DirectX::XMMATRIX S{ DirectX::XMMatrixScaling(scale[i].x, scale[i].y, scale[i].z) };
-			DirectX::XMMATRIX R{ DirectX::XMMatrixRotationRollPitchYaw(angle[i].x, angle[i].y, angle[i].z) };
-			DirectX::XMMATRIX T{ DirectX::XMMatrixTranslation(position[i].x, position[i].y, position[i].z) };
+			DirectX::XMMATRIX S{ DirectX::XMMatrixScaling(model.scale.x, model.scale.y, model.scale.z) };
+			DirectX::XMMATRIX R{ DirectX::XMMatrixRotationRollPitchYaw(model.angle.x, model.angle.y, model.angle.z) };
+			DirectX::XMMATRIX T{ DirectX::XMMatrixTranslation(model.position.x, model.position.y, model.position.z) };
 
-			DirectX::XMStoreFloat4x4(&transform[i], S * R * T);
+			DirectX::XMStoreFloat4x4(&model.transform, S * R * T);
 		}
 	}
 
 	eye->update(elapsed_time);
 }
 
-void scene_light::update_scene_cb()
+void default_scene::update_scene_cb()
 {
 	// シーン用定数バッファ更新
 	camera& camera = camera::instance();
@@ -198,22 +194,21 @@ void scene_light::update_scene_cb()
 
 	timer.tick();
 	scene_constants.time = timer.time_stamp();
-	scene_constants.cloud_time = timer.time_stamp();
-
+	
 	immediate_context->UpdateSubresource(constant_buffers[static_cast<int>(cb_type::scene)].Get(), 0, 0, &scene_constants, 0, 0);
-	immediate_context->VSSetConstantBuffers(1, 1, constant_buffers[static_cast<int>(cb_type::scene)].GetAddressOf());
-	immediate_context->PSSetConstantBuffers(1, 1, constant_buffers[static_cast<int>(cb_type::scene)].GetAddressOf());
+	immediate_context->VSSetConstantBuffers(static_cast<int>(register_slot::scene), 1, constant_buffers[static_cast<int>(cb_type::scene)].GetAddressOf());
+	immediate_context->PSSetConstantBuffers(static_cast<int>(register_slot::scene), 1, constant_buffers[static_cast<int>(cb_type::scene)].GetAddressOf());
 }
 
-void scene_light::update_shadow_cb()
+void default_scene::update_shadow_cb()
 {
 	D3D11_MAPPED_SUBRESOURCE mapped_resource;
 	immediate_context->Map(constant_buffers[static_cast<int>(cb_type::shadow)].Get(), 0, D3D11_MAP_WRITE_DISCARD, 0, &mapped_resource);
 	memcpy(mapped_resource.pData, &shadowmap_constants, sizeof(shadowmap_constants));
 	immediate_context->Unmap(constant_buffers[static_cast<int>(cb_type::shadow)].Get(), 0);
 
-	immediate_context->VSSetConstantBuffers(10, 1, constant_buffers[static_cast<int>(cb_type::shadow)].GetAddressOf());
-	immediate_context->PSSetConstantBuffers(10, 1, constant_buffers[static_cast<int>(cb_type::shadow)].GetAddressOf());
+	immediate_context->VSSetConstantBuffers(static_cast<int>(register_slot::shadow), 1, constant_buffers[static_cast<int>(cb_type::shadow)].GetAddressOf());
+	immediate_context->PSSetConstantBuffers(static_cast<int>(register_slot::shadow), 1, constant_buffers[static_cast<int>(cb_type::shadow)].GetAddressOf());
 
 	//	シャドウマップ更新
 	for (int index = 0; index < shadow_buffer_size; ++index)
@@ -223,7 +218,7 @@ void scene_light::update_shadow_cb()
 }
 
 // 描画処理
-void scene_light::render(float elapsed_time)
+void default_scene::render(float elapsed_time)
 {
 	// レンダーターゲット設定
 	{
@@ -248,6 +243,7 @@ void scene_light::render(float elapsed_time)
 	camera& camera = camera::instance();
 	DirectX::XMFLOAT4X4 view = camera.get_view();
 	DirectX::XMFLOAT4X4 projection = camera.get_projection();
+
 	// スカイマップ描画
 	skyViewProjection = DirectX::XMLoadFloat4x4(&view) * DirectX::XMLoadFloat4x4(&projection);
 	DirectX::XMStoreFloat4x4(&sky_view_projection, skyViewProjection);
@@ -256,10 +252,10 @@ void scene_light::render(float elapsed_time)
 	// モデル描画
 	{
 		immediate_context->OMSetDepthStencilState(render_states->get_depth_stencil_state(depth_state::test_and_write), 0);
-		// 土台描画
-		models[0]->render(immediate_context.Get(), transform[0], nodes[0], false);
-		// ダック描画
-		models[1]->render(immediate_context.Get(), transform[1], nodes[1], false);
+		for (auto& model : models)
+		{
+			model.model->render(immediate_context.Get(), model.transform, model.node, false);
+		}
 	}
 
 	render_shadow(elapsed_time);
@@ -267,11 +263,10 @@ void scene_light::render(float elapsed_time)
 	immediate_context->RSSetViewports(1, &viewport);
 
 	draw_imgui();
-	
 }
 
 // 影生成
-void scene_light::render_shadow(float elapsed_time)
+void default_scene::render_shadow(float elapsed_time)
 {
 	float aspect_ratio, fov_y{ DirectX::XMConvertToRadians(45.0f) };
 	{
@@ -443,21 +438,18 @@ void scene_light::render_shadow(float elapsed_time)
 			immediate_context->VSSetConstantBuffers(1, 1, constant_buffers[static_cast<int>(cb_type::scene)].GetAddressOf());
 			immediate_context->PSSetConstantBuffers(1, 1, constant_buffers[static_cast<int>(cb_type::scene)].GetAddressOf());
 		}
-
-		//	
-		immediate_context->OMSetBlendState(render_states->get_blend_state(blend_state::alpha), nullptr, 0xFFFFFFFF);
-		//	
+		immediate_context->OMSetBlendState(render_states->get_blend_state(blend_state::alpha), nullptr, 0xFFFFFFFF);	
 		immediate_context->OMSetDepthStencilState(render_states->get_depth_stencil_state(depth_state::test_and_write), 0);
 
 		//	モデル描画
-		models[1]->render(immediate_context.Get(), transform[1], nodes[1], true);
+		models[1].model->render(immediate_context.Get(), models[1].transform, models[1].node, true);
 	}
 
 	immediate_context->OMSetRenderTargets(1, render_target_view.GetAddressOf(), depth_stencil_view.Get());
 }
 
 
-void scene_light::draw_imgui()
+void default_scene::draw_imgui()
 {
 	// シェーダーGUI
 	DirectX::XMFLOAT2 pos = { 1420.0f, 0.0f };
@@ -466,8 +458,9 @@ void scene_light::draw_imgui()
 	ImGui::StyleColorsClassic();
 	if (ImGui::Begin(u8"Shader"))
 	{
+		// FPS
 		ImGui::SetNextTreeNodeOpen(true, ImGuiSetCond_Once);
-		ImGui::Text("FPS : %.2f", average_time);
+		ImGui::Text("FPS : %.2f", timer.calc_fps());
 
 		ImGui::SetNextTreeNodeOpen(true, ImGuiSetCond_Once);
 		// Directional Light
@@ -476,14 +469,30 @@ void scene_light::draw_imgui()
 			ImGui::SliderFloat3("Light Direction", &light_direction.x, -1.0f, +1.0f);
 			ImGui::SliderFloat("Light Intensity", &light_color.w, 0.0f, +100.0f);
 			ImGui::ColorEdit3("Light Color", &light_color.x);
-		
+
+			ImGui::TreePop();
+		}
+
+		if (ImGui::TreeNode("Models"))
+		{
+			for (std::size_t i = 0; i < models.size(); ++i)
+			{
+				if (ImGui::TreeNode((std::string("model_") + std::to_string(i)).data()))
+				{
+					auto& model = models[i];
+					ImGui::SliderFloat3((std::string("Scale") + std::to_string(i)).data(), &models[i].scale.x, -10.0f, +10.0f);
+					ImGui::SliderFloat3((std::string("Rotation") + std::to_string(i)).data(), &models[i].angle.x, -10.0f, +10.0f);
+					ImGui::SliderFloat3((std::string("Translation") + std::to_string(i)).data(), &models[i].position.x, -10.0f, +10.0f);
+					ImGui::TreePop();
+				}
+			}
 			ImGui::TreePop();
 		}
 	}
 	ImGui::End();
 }
 
-void scene_light::finalize()
+void default_scene::finalize()
 {
 	// リソースマネージャーの初期化処理
 	resource_manager::instance().finalize();

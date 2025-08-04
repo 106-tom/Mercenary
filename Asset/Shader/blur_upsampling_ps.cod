@@ -25,7 +25,7 @@
 // downsampled_textures[3]           texture  float4          2d             t3      1 
 // downsampled_textures[4]           texture  float4          2d             t4      1 
 // downsampled_textures[5]           texture  float4          2d             t5      1 
-// BLOOM_CONSTANT_BUFFER             cbuffer      NA          NA            cb8      1 
+// BLOOM_CONSTANT_BUFFER             cbuffer      NA          NA           cb12      1 
 //
 //
 //
@@ -45,7 +45,7 @@
 //
 ps_5_0
 dcl_globalFlags refactoringAllowed | skipOptimization
-dcl_constantbuffer CB8[1], immediateIndexed
+dcl_constantbuffer CB12[1], immediateIndexed
 dcl_sampler s1, mode_default
 dcl_resource_texture2d (float,float,float,float) t0
 dcl_resource_texture2d (float,float,float,float) t1
@@ -80,7 +80,7 @@ sample_indexable(texture2d)(float,float,float,float) r1.xyz, v1.xyxx, t5.xyzw, s
 add r0.xyz, r0.xyzx, r1.xyzx
 
 #line 22
-mul o0.xyz, r0.xyzx, cb8[0].yyyy
+mul o0.xyz, r0.xyzx, cb12[0].yyyy
 itof o0.w, l(1)
 ret 
 // Approximately 16 instruction slots used

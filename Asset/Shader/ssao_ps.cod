@@ -16,8 +16,7 @@
 //   float4 light_direction;            // Offset:  336 Size:    16 [unused]
 //   float4 light_color;                // Offset:  352 Size:    16 [unused]
 //   float time;                        // Offset:  368 Size:     4 [unused]
-//   float cloud_time;                  // Offset:  372 Size:     4 [unused]
-//   float2 dummy;                      // Offset:  376 Size:     8 [unused]
+//   float3 dummy;                      // Offset:  372 Size:    12 [unused]
 //
 // }
 //
@@ -31,7 +30,7 @@
 // texture_maps[1]                   texture  float4          2d             t1      1 
 // texture_maps[2]                   texture  float4          2d             t2      1 
 // texture_maps[3]                   texture  float4          2d             t3      1 
-// SCENE_CONSTANT_BUFFER             cbuffer      NA          NA            cb1      1 
+// SCENE_CONSTANT_BUFFER             cbuffer      NA          NA            cb2      1 
 //
 //
 //
@@ -51,7 +50,7 @@
 //
 ps_5_0
 dcl_globalFlags refactoringAllowed | skipOptimization
-dcl_constantbuffer CB1[16], immediateIndexed
+dcl_constantbuffer CB2[16], immediateIndexed
 dcl_sampler s1, mode_default
 dcl_resource_texture2d (float,float,float,float) t0
 dcl_resource_texture2d (float,float,float,float) t1
@@ -254,12 +253,12 @@ loop
   add r6.xyz, r0.xyzx, r6.xyzx  // r6.x <- sample_position.x; r6.y <- sample_position.y; r6.z <- sample_position.z
 
 #line 149
-  mul r7.xyz, r6.xxxx, cb1[4].xywx
-  mul r6.xyw, r6.yyyy, cb1[5].xyxw
+  mul r7.xyz, r6.xxxx, cb2[4].xywx
+  mul r6.xyw, r6.yyyy, cb2[5].xyxw
   add r6.xyw, r6.xyxw, r7.xyxz
-  mul r7.xyz, r6.zzzz, cb1[6].xywx
+  mul r7.xyz, r6.zzzz, cb2[6].xywx
   add r6.xyz, r6.xywx, r7.xyzx
-  mul r7.xyz, cb1[7].xywx, l(1.000000, 1.000000, 1.000000, 0.000000)
+  mul r7.xyz, cb2[7].xywx, l(1.000000, 1.000000, 1.000000, 0.000000)
   add r6.xyz, r6.xyzx, r7.xyzx  // r6.x <- intersection.x; r6.y <- intersection.y; r6.z <- intersection.w
 
 #line 150
@@ -288,12 +287,12 @@ loop
   mov r2.w, r2.w  // r2.w <- intersection.z
 
 #line 152
-  mul r7.xyzw, r6.xxxx, cb1[12].xyzw
-  mul r8.xyzw, r6.yyyy, cb1[13].xyzw
+  mul r7.xyzw, r6.xxxx, cb2[12].xyzw
+  mul r8.xyzw, r6.yyyy, cb2[13].xyzw
   add r7.xyzw, r7.xyzw, r8.xyzw
-  mul r8.xyzw, r2.wwww, cb1[14].xyzw
+  mul r8.xyzw, r2.wwww, cb2[14].xyzw
   add r7.xyzw, r7.xyzw, r8.xyzw
-  mul r6.xyzw, r6.zzzz, cb1[15].xyzw
+  mul r6.xyzw, r6.zzzz, cb2[15].xyzw
   add r6.xyzw, r6.xyzw, r7.xyzw  // r6.x <- intersection.x; r6.y <- intersection.y; r6.z <- intersection.z; r6.w <- intersection.w
 
 #line 153

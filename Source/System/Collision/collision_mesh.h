@@ -64,6 +64,4 @@ private:
 
 	size_t triangle_count; // 三角形の数
 	int triangle_index = 0;
-///---------------------- デバッグ用 ----------------------///
-	bool is_space_division = true;
 };

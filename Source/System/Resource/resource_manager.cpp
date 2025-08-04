@@ -15,59 +15,7 @@ void resource_manager::initialize()
 // 終了化処理
 void resource_manager::finalize()
 {
-	// スレッド終了要求
-	//exit_requested = true;
-
-	//// スレッドが終了するまで待つ
-	//if (thread != nullptr)
-	//{
-	//	wake_up_loading_thread();
-	//	thread->join();
-	//}
-
-	//// イベント終了
-	//if (event != NULL)
-	//{
-	//	CloseHandle(event);
-	//	event = NULL;
-	//}
-
-	//// 管理しているリソースクリア
-	//pendding_models.clear();
 	loaded_models.clear();
-}
-
-// ガベージコレクション
-void resource_manager::garbage_collect()
-{
-	wait_on_pending();
-
-	std::lock_guard<std::mutex> lock(mutex);
-
-	// モデル
-	{
-		bool foundOne = true;
-		while (foundOne)
-		{
-			foundOne = false;
-			auto it = loaded_models.begin();
-			while (it != loaded_models.end())
-			{
-				if (it->second.expired())
-				{
-					foundOne = true;
-
-					auto temp = it;
-					++it;
-					loaded_models.erase(temp);
-				}
-				else
-				{
-					++it;
-				}
-			}
-		}
-	}
 }
 
 // 読み込み中のリソースが読み込み完了するまで待つ 
@@ -86,48 +34,6 @@ void resource_manager::wait_on_pending()
 			Sleep(16);
 		}
 	} while (numPending);
-}
-
-// モデルリソース読み込み
-std::shared_ptr<model_resource> resource_manager::load_model_resource_async(const char* filename)
-{
-	std::lock_guard<std::mutex> lock(mutex);
-
-	std::shared_ptr<model_resource> resource;
-
-	// 読み込み済みリソースがあるかチェック
-	{
-		model_map::iterator it = loaded_models.find(filename);
-		if (it != loaded_models.end())
-		{
-			// リンク（寿命）が切れていないか確認
-			if (!it->second.expired())
-			{
-				resource = it->second.lock();
-			}
-		}
-	}
-
-	// 読み込み中リソースがあるかチェック
-	if (resource == nullptr)
-	{
-		model_map::iterator it = pendding_models.find(filename);
-		if (it != pendding_models.end())
-		{
-			resource = it->second.lock();
-		}
-	}
-
-	// 新規リソースを作成し、読み込み中リストに追加
-	if (resource == nullptr)
-	{
-		resource = std::make_shared<model_resource>();
-		pendding_models[filename] = resource;
-		// スレッドを起こす
-		wake_up_loading_thread();
-	}
-
-	return resource;
 }
 
 std::shared_ptr<model_resource> resource_manager::load_model_resource(const char* filename, bool instancing)

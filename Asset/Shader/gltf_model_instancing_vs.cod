@@ -16,8 +16,7 @@
 //   float4 light_direction;            // Offset:  336 Size:    16 [unused]
 //   float4 light_color;                // Offset:  352 Size:    16 [unused]
 //   float time;                        // Offset:  368 Size:     4 [unused]
-//   float cloud_time;                  // Offset:  372 Size:     4 [unused]
-//   float2 dummy;                      // Offset:  376 Size:     8 [unused]
+//   float3 dummy;                      // Offset:  372 Size:    12 [unused]
 //
 // }
 //
@@ -56,8 +55,8 @@
 // ------------------------------ ---------- ------- ----------- -------------- ------
 // matrices_textures                 texture  struct         r/o            t40      1 
 // primitive_constant_buffer         cbuffer      NA          NA            cb0      1 
-// SCENE_CONSTANT_BUFFER             cbuffer      NA          NA            cb1      1 
-// shadow_map_constant_buffer        cbuffer      NA          NA           cb10      1 
+// SCENE_CONSTANT_BUFFER             cbuffer      NA          NA            cb2      1 
+// shadow_map_constant_buffer        cbuffer      NA          NA            cb3      1 
 //
 //
 //
@@ -96,8 +95,8 @@
 //
 vs_5_0
 dcl_globalFlags refactoringAllowed | skipOptimization
-dcl_constantbuffer CB1[12], immediateIndexed
-dcl_constantbuffer CB10[16], immediateIndexed
+dcl_constantbuffer CB2[12], immediateIndexed
+dcl_constantbuffer CB3[16], immediateIndexed
 dcl_constantbuffer CB0[4], immediateIndexed
 dcl_resource_structured t40, 64
 dcl_input v0.xyz
@@ -501,33 +500,33 @@ mov r2.w, r2.w  // r2.w <- world_matrix._m33
 itof r6.w, l(1)  // r6.w <- vin.position.w
 
 #line 49
-mul r8.xyzw, r3.xxxx, cb1[8].xyzw
-mul r9.xyzw, r4.xxxx, cb1[9].xyzw
+mul r8.xyzw, r3.xxxx, cb2[8].xyzw
+mul r9.xyzw, r4.xxxx, cb2[9].xyzw
 add r8.xyzw, r8.xyzw, r9.xyzw
-mul r9.xyzw, r7.xxxx, cb1[10].xyzw
+mul r9.xyzw, r7.xxxx, cb2[10].xyzw
 add r8.xyzw, r8.xyzw, r9.xyzw
-mul r9.xyzw, r2.xxxx, cb1[11].xyzw
+mul r9.xyzw, r2.xxxx, cb2[11].xyzw
 add r8.xyzw, r8.xyzw, r9.xyzw
-mul r9.xyzw, r3.yyyy, cb1[8].xyzw
-mul r10.xyzw, r4.yyyy, cb1[9].xyzw
+mul r9.xyzw, r3.yyyy, cb2[8].xyzw
+mul r10.xyzw, r4.yyyy, cb2[9].xyzw
 add r9.xyzw, r9.xyzw, r10.xyzw
-mul r10.xyzw, r7.yyyy, cb1[10].xyzw
+mul r10.xyzw, r7.yyyy, cb2[10].xyzw
 add r9.xyzw, r9.xyzw, r10.xyzw
-mul r10.xyzw, r2.yyyy, cb1[11].xyzw
+mul r10.xyzw, r2.yyyy, cb2[11].xyzw
 add r9.xyzw, r9.xyzw, r10.xyzw
-mul r10.xyzw, r3.zzzz, cb1[8].xyzw
-mul r11.xyzw, r4.zzzz, cb1[9].xyzw
+mul r10.xyzw, r3.zzzz, cb2[8].xyzw
+mul r11.xyzw, r4.zzzz, cb2[9].xyzw
 add r10.xyzw, r10.xyzw, r11.xyzw
-mul r11.xyzw, r7.zzzz, cb1[10].xyzw
+mul r11.xyzw, r7.zzzz, cb2[10].xyzw
 add r10.xyzw, r10.xyzw, r11.xyzw
-mul r11.xyzw, r2.zzzz, cb1[11].xyzw
+mul r11.xyzw, r2.zzzz, cb2[11].xyzw
 add r10.xyzw, r10.xyzw, r11.xyzw
-mul r11.xyzw, r3.wwww, cb1[8].xyzw
-mul r12.xyzw, r4.wwww, cb1[9].xyzw
+mul r11.xyzw, r3.wwww, cb2[8].xyzw
+mul r12.xyzw, r4.wwww, cb2[9].xyzw
 add r11.xyzw, r11.xyzw, r12.xyzw
-mul r12.xyzw, r7.wwww, cb1[10].xyzw
+mul r12.xyzw, r7.wwww, cb2[10].xyzw
 add r11.xyzw, r11.xyzw, r12.xyzw
-mul r12.xyzw, r2.wwww, cb1[11].xyzw
+mul r12.xyzw, r2.wwww, cb2[11].xyzw
 add r11.xyzw, r11.xyzw, r12.xyzw
 mul r8.xyzw, r6.xxxx, r8.xyzw
 mul r9.xyzw, r6.yyyy, r9.xyzw
@@ -574,33 +573,33 @@ mov r0.x, r0.x  // r0.x <- vout.w_tangent.w
 mov r1.xy, v3.xyxx  // r1.x <- vout.texcoord.x; r1.y <- vout.texcoord.y
 
 #line 68
-mul r10.xyzw, r3.xxxx, cb10[0].xyzw
-mul r11.xyzw, r4.xxxx, cb10[1].xyzw
+mul r10.xyzw, r3.xxxx, cb3[0].xyzw
+mul r11.xyzw, r4.xxxx, cb3[1].xyzw
 add r10.xyzw, r10.xyzw, r11.xyzw
-mul r11.xyzw, r7.xxxx, cb10[2].xyzw
+mul r11.xyzw, r7.xxxx, cb3[2].xyzw
 add r10.xyzw, r10.xyzw, r11.xyzw
-mul r11.xyzw, r2.xxxx, cb10[3].xyzw
+mul r11.xyzw, r2.xxxx, cb3[3].xyzw
 add r10.xyzw, r10.xyzw, r11.xyzw
-mul r11.xyzw, r3.yyyy, cb10[0].xyzw
-mul r12.xyzw, r4.yyyy, cb10[1].xyzw
+mul r11.xyzw, r3.yyyy, cb3[0].xyzw
+mul r12.xyzw, r4.yyyy, cb3[1].xyzw
 add r11.xyzw, r11.xyzw, r12.xyzw
-mul r12.xyzw, r7.yyyy, cb10[2].xyzw
+mul r12.xyzw, r7.yyyy, cb3[2].xyzw
 add r11.xyzw, r11.xyzw, r12.xyzw
-mul r12.xyzw, r2.yyyy, cb10[3].xyzw
+mul r12.xyzw, r2.yyyy, cb3[3].xyzw
 add r11.xyzw, r11.xyzw, r12.xyzw
-mul r12.xyzw, r3.zzzz, cb10[0].xyzw
-mul r13.xyzw, r4.zzzz, cb10[1].xyzw
+mul r12.xyzw, r3.zzzz, cb3[0].xyzw
+mul r13.xyzw, r4.zzzz, cb3[1].xyzw
 add r12.xyzw, r12.xyzw, r13.xyzw
-mul r13.xyzw, r7.zzzz, cb10[2].xyzw
+mul r13.xyzw, r7.zzzz, cb3[2].xyzw
 add r12.xyzw, r12.xyzw, r13.xyzw
-mul r13.xyzw, r2.zzzz, cb10[3].xyzw
+mul r13.xyzw, r2.zzzz, cb3[3].xyzw
 add r12.xyzw, r12.xyzw, r13.xyzw
-mul r13.xyzw, r3.wwww, cb10[0].xyzw
-mul r14.xyzw, r4.wwww, cb10[1].xyzw
+mul r13.xyzw, r3.wwww, cb3[0].xyzw
+mul r14.xyzw, r4.wwww, cb3[1].xyzw
 add r13.xyzw, r13.xyzw, r14.xyzw
-mul r14.xyzw, r7.wwww, cb10[2].xyzw
+mul r14.xyzw, r7.wwww, cb3[2].xyzw
 add r13.xyzw, r13.xyzw, r14.xyzw
-mul r14.xyzw, r2.wwww, cb10[3].xyzw
+mul r14.xyzw, r2.wwww, cb3[3].xyzw
 add r13.xyzw, r13.xyzw, r14.xyzw
 mul r10.xyzw, r6.xxxx, r10.xyzw
 mul r11.xyzw, r6.yyyy, r11.xyzw
@@ -625,33 +624,33 @@ mov r10.xy, r10.xyxx  // r10.x <- vout.shadow_texcoord[0].x; r10.y <- vout.shado
 mov r10.z, r10.z  // r10.z <- vout.shadow_texcoord[0].z
 
 #line 68
-mul r11.xyzw, r3.xxxx, cb10[4].xyzw
-mul r12.xyzw, r4.xxxx, cb10[5].xyzw
+mul r11.xyzw, r3.xxxx, cb3[4].xyzw
+mul r12.xyzw, r4.xxxx, cb3[5].xyzw
 add r11.xyzw, r11.xyzw, r12.xyzw
-mul r12.xyzw, r7.xxxx, cb10[6].xyzw
+mul r12.xyzw, r7.xxxx, cb3[6].xyzw
 add r11.xyzw, r11.xyzw, r12.xyzw
-mul r12.xyzw, r2.xxxx, cb10[7].xyzw
+mul r12.xyzw, r2.xxxx, cb3[7].xyzw
 add r11.xyzw, r11.xyzw, r12.xyzw
-mul r12.xyzw, r3.yyyy, cb10[4].xyzw
-mul r13.xyzw, r4.yyyy, cb10[5].xyzw
+mul r12.xyzw, r3.yyyy, cb3[4].xyzw
+mul r13.xyzw, r4.yyyy, cb3[5].xyzw
 add r12.xyzw, r12.xyzw, r13.xyzw
-mul r13.xyzw, r7.yyyy, cb10[6].xyzw
+mul r13.xyzw, r7.yyyy, cb3[6].xyzw
 add r12.xyzw, r12.xyzw, r13.xyzw
-mul r13.xyzw, r2.yyyy, cb10[7].xyzw
+mul r13.xyzw, r2.yyyy, cb3[7].xyzw
 add r12.xyzw, r12.xyzw, r13.xyzw
-mul r13.xyzw, r3.zzzz, cb10[4].xyzw
-mul r14.xyzw, r4.zzzz, cb10[5].xyzw
+mul r13.xyzw, r3.zzzz, cb3[4].xyzw
+mul r14.xyzw, r4.zzzz, cb3[5].xyzw
 add r13.xyzw, r13.xyzw, r14.xyzw
-mul r14.xyzw, r7.zzzz, cb10[6].xyzw
+mul r14.xyzw, r7.zzzz, cb3[6].xyzw
 add r13.xyzw, r13.xyzw, r14.xyzw
-mul r14.xyzw, r2.zzzz, cb10[7].xyzw
+mul r14.xyzw, r2.zzzz, cb3[7].xyzw
 add r13.xyzw, r13.xyzw, r14.xyzw
-mul r14.xyzw, r3.wwww, cb10[4].xyzw
-mul r15.xyzw, r4.wwww, cb10[5].xyzw
+mul r14.xyzw, r3.wwww, cb3[4].xyzw
+mul r15.xyzw, r4.wwww, cb3[5].xyzw
 add r14.xyzw, r14.xyzw, r15.xyzw
-mul r15.xyzw, r7.wwww, cb10[6].xyzw
+mul r15.xyzw, r7.wwww, cb3[6].xyzw
 add r14.xyzw, r14.xyzw, r15.xyzw
-mul r15.xyzw, r2.wwww, cb10[7].xyzw
+mul r15.xyzw, r2.wwww, cb3[7].xyzw
 add r14.xyzw, r14.xyzw, r15.xyzw
 mul r11.xyzw, r6.xxxx, r11.xyzw
 mul r12.xyzw, r6.yyyy, r12.xyzw
@@ -676,33 +675,33 @@ mov r11.xy, r11.xyxx  // r11.x <- vout.shadow_texcoord[1].x; r11.y <- vout.shado
 mov r11.z, r11.z  // r11.z <- vout.shadow_texcoord[1].z
 
 #line 68
-mul r12.xyzw, r3.xxxx, cb10[8].xyzw
-mul r13.xyzw, r4.xxxx, cb10[9].xyzw
+mul r12.xyzw, r3.xxxx, cb3[8].xyzw
+mul r13.xyzw, r4.xxxx, cb3[9].xyzw
 add r12.xyzw, r12.xyzw, r13.xyzw
-mul r13.xyzw, r7.xxxx, cb10[10].xyzw
+mul r13.xyzw, r7.xxxx, cb3[10].xyzw
 add r12.xyzw, r12.xyzw, r13.xyzw
-mul r13.xyzw, r2.xxxx, cb10[11].xyzw
+mul r13.xyzw, r2.xxxx, cb3[11].xyzw
 add r12.xyzw, r12.xyzw, r13.xyzw
-mul r13.xyzw, r3.yyyy, cb10[8].xyzw
-mul r14.xyzw, r4.yyyy, cb10[9].xyzw
+mul r13.xyzw, r3.yyyy, cb3[8].xyzw
+mul r14.xyzw, r4.yyyy, cb3[9].xyzw
 add r13.xyzw, r13.xyzw, r14.xyzw
-mul r14.xyzw, r7.yyyy, cb10[10].xyzw
+mul r14.xyzw, r7.yyyy, cb3[10].xyzw
 add r13.xyzw, r13.xyzw, r14.xyzw
-mul r14.xyzw, r2.yyyy, cb10[11].xyzw
+mul r14.xyzw, r2.yyyy, cb3[11].xyzw
 add r13.xyzw, r13.xyzw, r14.xyzw
-mul r14.xyzw, r3.zzzz, cb10[8].xyzw
-mul r15.xyzw, r4.zzzz, cb10[9].xyzw
+mul r14.xyzw, r3.zzzz, cb3[8].xyzw
+mul r15.xyzw, r4.zzzz, cb3[9].xyzw
 add r14.xyzw, r14.xyzw, r15.xyzw
-mul r15.xyzw, r7.zzzz, cb10[10].xyzw
+mul r15.xyzw, r7.zzzz, cb3[10].xyzw
 add r14.xyzw, r14.xyzw, r15.xyzw
-mul r15.xyzw, r2.zzzz, cb10[11].xyzw
+mul r15.xyzw, r2.zzzz, cb3[11].xyzw
 add r14.xyzw, r14.xyzw, r15.xyzw
-mul r15.xyzw, r3.wwww, cb10[8].xyzw
-mul r16.xyzw, r4.wwww, cb10[9].xyzw
+mul r15.xyzw, r3.wwww, cb3[8].xyzw
+mul r16.xyzw, r4.wwww, cb3[9].xyzw
 add r15.xyzw, r15.xyzw, r16.xyzw
-mul r16.xyzw, r7.wwww, cb10[10].xyzw
+mul r16.xyzw, r7.wwww, cb3[10].xyzw
 add r15.xyzw, r15.xyzw, r16.xyzw
-mul r16.xyzw, r2.wwww, cb10[11].xyzw
+mul r16.xyzw, r2.wwww, cb3[11].xyzw
 add r15.xyzw, r15.xyzw, r16.xyzw
 mul r12.xyzw, r6.xxxx, r12.xyzw
 mul r13.xyzw, r6.yyyy, r13.xyzw
@@ -727,33 +726,33 @@ mov r12.xy, r12.xyxx  // r12.x <- vout.shadow_texcoord[2].x; r12.y <- vout.shado
 mov r12.z, r12.z  // r12.z <- vout.shadow_texcoord[2].z
 
 #line 68
-mul r13.xyzw, r3.xxxx, cb10[12].xyzw
-mul r14.xyzw, r4.xxxx, cb10[13].xyzw
+mul r13.xyzw, r3.xxxx, cb3[12].xyzw
+mul r14.xyzw, r4.xxxx, cb3[13].xyzw
 add r13.xyzw, r13.xyzw, r14.xyzw
-mul r14.xyzw, r7.xxxx, cb10[14].xyzw
+mul r14.xyzw, r7.xxxx, cb3[14].xyzw
 add r13.xyzw, r13.xyzw, r14.xyzw
-mul r14.xyzw, r2.xxxx, cb10[15].xyzw
+mul r14.xyzw, r2.xxxx, cb3[15].xyzw
 add r13.xyzw, r13.xyzw, r14.xyzw
-mul r14.xyzw, r3.yyyy, cb10[12].xyzw
-mul r15.xyzw, r4.yyyy, cb10[13].xyzw
+mul r14.xyzw, r3.yyyy, cb3[12].xyzw
+mul r15.xyzw, r4.yyyy, cb3[13].xyzw
 add r14.xyzw, r14.xyzw, r15.xyzw
-mul r15.xyzw, r7.yyyy, cb10[14].xyzw
+mul r15.xyzw, r7.yyyy, cb3[14].xyzw
 add r14.xyzw, r14.xyzw, r15.xyzw
-mul r15.xyzw, r2.yyyy, cb10[15].xyzw
+mul r15.xyzw, r2.yyyy, cb3[15].xyzw
 add r14.xyzw, r14.xyzw, r15.xyzw
-mul r15.xyzw, r3.zzzz, cb10[12].xyzw
-mul r16.xyzw, r4.zzzz, cb10[13].xyzw
+mul r15.xyzw, r3.zzzz, cb3[12].xyzw
+mul r16.xyzw, r4.zzzz, cb3[13].xyzw
 add r15.xyzw, r15.xyzw, r16.xyzw
-mul r16.xyzw, r7.zzzz, cb10[14].xyzw
+mul r16.xyzw, r7.zzzz, cb3[14].xyzw
 add r15.xyzw, r15.xyzw, r16.xyzw
-mul r16.xyzw, r2.zzzz, cb10[15].xyzw
+mul r16.xyzw, r2.zzzz, cb3[15].xyzw
 add r15.xyzw, r15.xyzw, r16.xyzw
-mul r3.xyzw, r3.wwww, cb10[12].xyzw
-mul r4.xyzw, r4.wwww, cb10[13].xyzw
+mul r3.xyzw, r3.wwww, cb3[12].xyzw
+mul r4.xyzw, r4.wwww, cb3[13].xyzw
 add r3.xyzw, r3.xyzw, r4.xyzw
-mul r4.xyzw, r7.wwww, cb10[14].xyzw
+mul r4.xyzw, r7.wwww, cb3[14].xyzw
 add r3.xyzw, r3.xyzw, r4.xyzw
-mul r2.xyzw, r2.wwww, cb10[15].xyzw
+mul r2.xyzw, r2.wwww, cb3[15].xyzw
 add r2.xyzw, r2.xyzw, r3.xyzw
 mul r3.xyzw, r6.xxxx, r13.xyzw
 mul r4.xyzw, r6.yyyy, r14.xyzw

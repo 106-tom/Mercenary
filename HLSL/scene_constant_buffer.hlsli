@@ -1,4 +1,4 @@
-cbuffer SCENE_CONSTANT_BUFFER : register(b1)
+cbuffer SCENE_CONSTANT_BUFFER : register(b2)
 {
     row_major float4x4 view;            // ビュー行列
     row_major float4x4 projection;      // プロジェクション行列
@@ -12,7 +12,6 @@ cbuffer SCENE_CONSTANT_BUFFER : register(b1)
     float4 light_color;     // 平行光源の色
 
     float time;
-    float cloud_time;
-
-    float2 dummy;
+   
+    float3 dummy;
 };

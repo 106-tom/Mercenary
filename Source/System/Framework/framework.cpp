@@ -1,7 +1,7 @@
 #include "framework.h"
 
-#include "Scene/scene_final.h"
-#include "Scene/scene_light.h"
+#include "Scene/final_scene.h"
+#include "Scene/default_scene.h"
 
 #include "Graphics/Common/graphics.h"
 #include "Graphics/Common/gpu_resource.h"
@@ -24,8 +24,11 @@ bool framework::initialize()
 	imgui_renderer::initialize(hwnd, graphics::instance().get_device(), graphics::instance().get_device_context());
 
 	// シーン初期化処理
-	//scene_manager::instance().change_scene(new scene_final);
-	scene_manager::instance().change_scene(new scene_light);
+#if 0
+	scene_manager::instance().change_scene(new final_scene);
+#else
+	scene_manager::instance().change_scene(new default_scene);
+#endif
 
 	// エフェクトマネージャー初期化処理
 	effect_manager::instance().initialize();

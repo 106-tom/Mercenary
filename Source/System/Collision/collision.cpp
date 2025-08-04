@@ -176,6 +176,7 @@ bool collision::intersect_ray_vs_cylinder(
     return intersects;
 }
 
+// レイとモデルの交差判定
 using namespace DirectX;
 int collision::intersect_ray_vs_triangles(
     const float* positions, 
@@ -313,6 +314,7 @@ int collision::intersect_ray_vs_triangles(
     return intersected_triangle_index;
 }
 
+// スクリーンからワールド座標へ変換
 DirectX::XMFLOAT4 collision::convert_screen_to_world(
     LONG x, 
     LONG y, 

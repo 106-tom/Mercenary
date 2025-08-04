@@ -21,7 +21,7 @@
 // ------------------------------ ---------- ------- ----------- -------------- ------
 // linear_sampler_state              sampler      NA          NA             s1      1 
 // scene_map                         texture  float4          2d             t0      1 
-// vignette_constant_buffer          cbuffer      NA          NA            cb4      1 
+// vignette_constant_buffer          cbuffer      NA          NA            cb6      1 
 //
 //
 //
@@ -41,7 +41,7 @@
 //
 ps_5_0
 dcl_globalFlags refactoringAllowed | skipOptimization
-dcl_constantbuffer CB4[2], immediateIndexed
+dcl_constantbuffer CB6[2], immediateIndexed
 dcl_sampler s1, mode_default
 dcl_resource_texture2d (float,float,float,float) t0
 dcl_input_ps linear v1.xy
@@ -66,7 +66,7 @@ mov r0.zw, l(-0.000000,-0.000000,-0.500000,-0.500000)
 add r0.zw, r0.zzzw, v1.xxxy
 mov r2.xy, -r0.zwzz
 max r0.zw, r0.zzzw, r2.xxxy
-mul r2.yz, r0.zzwz, cb4[1].xxxx  // r2.y <- d.x; r2.z <- d.y
+mul r2.yz, r0.zzwz, cb6[1].xxxx  // r2.y <- d.x; r2.z <- d.y
 
 #line 17
 div r0.x, r0.x, r0.y
@@ -89,14 +89,14 @@ add r0.x, r0.x, l(1.000000)
 max r0.x, r0.x, l(0.000000)
 min r0.x, r0.x, l(1.000000)
 log r0.x, r0.x
-mul r0.x, r0.x, cb4[1].y
+mul r0.x, r0.x, cb6[1].y
 exp r0.x, r0.x  // r0.x <- vignette_factor
 
 #line 22
-mov r0.yzw, -cb4[0].xxyz
+mov r0.yzw, -cb6[0].xxyz
 add r0.yzw, r0.yyzw, l(0.000000, 1.000000, 1.000000, 1.000000)
 mul r0.xyz, r0.yzwy, r0.xxxx
-add r0.xyz, r0.xyzx, cb4[0].xyzx
+add r0.xyz, r0.xyzx, cb6[0].xyzx
 mul r0.xyz, r0.xyzx, r1.xyzx  // r0.x <- color.x; r0.y <- color.y; r0.z <- color.z
 
 #line 24

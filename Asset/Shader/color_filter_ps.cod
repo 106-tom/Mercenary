@@ -21,7 +21,7 @@
 // ------------------------------ ---------- ------- ----------- -------------- ------
 // color_sampler_state               sampler      NA          NA             s0      1 
 // color_map                         texture  float4          2d             t0      1 
-// color_filter_constant_buffer      cbuffer      NA          NA            cb3      1 
+// color_filter_constant_buffer      cbuffer      NA          NA            cb5      1 
 //
 //
 //
@@ -41,7 +41,7 @@
 //
 ps_5_0
 dcl_globalFlags refactoringAllowed | skipOptimization
-dcl_constantbuffer CB3[1], immediateIndexed
+dcl_constantbuffer CB5[1], immediateIndexed
 dcl_sampler s0, mode_default
 dcl_resource_texture2d (float,float,float,float) t0
 dcl_input_ps linear v1.xy
@@ -156,13 +156,13 @@ mov r1.z, r1.z  // r1.z <- <RGB2HSV return value>.z
 mov r1.xyz, r1.xyzx  // r1.x <- color.x; r1.y <- color.y; r1.z <- color.z
 
 #line 14
-add r0.x, r1.x, cb3[0].x  // r0.x <- color.x
+add r0.x, r1.x, cb5[0].x  // r0.x <- color.x
 
 #line 17
-mul r0.y, r1.y, cb3[0].y  // r0.y <- color.y
+mul r0.y, r1.y, cb5[0].y  // r0.y <- color.y
 
 #line 20
-mul r0.z, r1.z, cb3[0].z  // r0.z <- color.z
+mul r0.z, r1.z, cb5[0].z  // r0.z <- color.z
 
 #line 23
 nop 

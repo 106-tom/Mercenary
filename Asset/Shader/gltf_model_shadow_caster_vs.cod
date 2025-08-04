@@ -16,8 +16,7 @@
 //   float4 light_direction;            // Offset:  336 Size:    16 [unused]
 //   float4 light_color;                // Offset:  352 Size:    16 [unused]
 //   float time;                        // Offset:  368 Size:     4 [unused]
-//   float cloud_time;                  // Offset:  372 Size:     4 [unused]
-//   float2 dummy;                      // Offset:  376 Size:     8 [unused]
+//   float3 dummy;                      // Offset:  372 Size:    12 [unused]
 //
 // }
 //
@@ -45,8 +44,8 @@
 // Name                                 Type  Format         Dim      HLSL Bind  Count
 // ------------------------------ ---------- ------- ----------- -------------- ------
 // primitive_constant_buffer         cbuffer      NA          NA            cb0      1 
-// SCENE_CONSTANT_BUFFER             cbuffer      NA          NA            cb1      1 
-// primitive_joint_constant          cbuffer      NA          NA            cb2      1 
+// primitive_joint_constant          cbuffer      NA          NA            cb1      1 
+// SCENE_CONSTANT_BUFFER             cbuffer      NA          NA            cb2      1 
 //
 //
 //
@@ -78,9 +77,9 @@
 //
 vs_5_0
 dcl_globalFlags refactoringAllowed | skipOptimization
-dcl_constantbuffer CB1[12], immediateIndexed
+dcl_constantbuffer CB2[12], immediateIndexed
 dcl_constantbuffer CB0[5], immediateIndexed
-dcl_constantbuffer CB2[2048], dynamicIndexed
+dcl_constantbuffer CB1[2048], dynamicIndexed
 dcl_input v0.xyz
 dcl_input v4.xyzw
 dcl_input v5.xyzw
@@ -128,27 +127,27 @@ if_nz r3.w
 
 #line 8
   imul null, r3.w, v4.x, l(4)
-  mul r8.x, v5.x, cb2[r3.w + 0].x
-  mul r9.x, v5.x, cb2[r3.w + 0].y
-  mul r10.x, v5.x, cb2[r3.w + 0].z
-  mul r8.y, v5.x, cb2[r3.w + 1].x
-  mul r9.y, v5.x, cb2[r3.w + 1].y
-  mul r10.y, v5.x, cb2[r3.w + 1].z
-  mul r8.z, v5.x, cb2[r3.w + 2].x
-  mul r9.z, v5.x, cb2[r3.w + 2].y
-  mul r11.x, v5.x, cb2[r3.w + 2].z
-  mul r11.yzw, v5.xxxx, cb2[r3.w + 3].xxyz
+  mul r8.x, v5.x, cb1[r3.w + 0].x
+  mul r9.x, v5.x, cb1[r3.w + 0].y
+  mul r10.x, v5.x, cb1[r3.w + 0].z
+  mul r8.y, v5.x, cb1[r3.w + 1].x
+  mul r9.y, v5.x, cb1[r3.w + 1].y
+  mul r10.y, v5.x, cb1[r3.w + 1].z
+  mul r8.z, v5.x, cb1[r3.w + 2].x
+  mul r9.z, v5.x, cb1[r3.w + 2].y
+  mul r11.x, v5.x, cb1[r3.w + 2].z
+  mul r11.yzw, v5.xxxx, cb1[r3.w + 3].xxyz
   imul null, r3.w, v4.y, l(4)
-  mul r12.x, v5.y, cb2[r3.w + 0].x
-  mul r13.x, v5.y, cb2[r3.w + 0].y
-  mul r14.x, v5.y, cb2[r3.w + 0].z
-  mul r12.y, v5.y, cb2[r3.w + 1].x
-  mul r13.y, v5.y, cb2[r3.w + 1].y
-  mul r14.y, v5.y, cb2[r3.w + 1].z
-  mul r12.z, v5.y, cb2[r3.w + 2].x
-  mul r13.z, v5.y, cb2[r3.w + 2].y
-  mul r15.x, v5.y, cb2[r3.w + 2].z
-  mul r15.yzw, v5.yyyy, cb2[r3.w + 3].xxyz
+  mul r12.x, v5.y, cb1[r3.w + 0].x
+  mul r13.x, v5.y, cb1[r3.w + 0].y
+  mul r14.x, v5.y, cb1[r3.w + 0].z
+  mul r12.y, v5.y, cb1[r3.w + 1].x
+  mul r13.y, v5.y, cb1[r3.w + 1].y
+  mul r14.y, v5.y, cb1[r3.w + 1].z
+  mul r12.z, v5.y, cb1[r3.w + 2].x
+  mul r13.z, v5.y, cb1[r3.w + 2].y
+  mul r15.x, v5.y, cb1[r3.w + 2].z
+  mul r15.yzw, v5.yyyy, cb1[r3.w + 3].xxyz
   mov r8.w, r11.y
   mov r12.w, r15.y
   add r8.xyzw, r8.xyzw, r12.xyzw
@@ -159,16 +158,16 @@ if_nz r3.w
   mov r14.zw, r15.xxxw
   add r10.xyzw, r10.xyzw, r14.xyzw
   imul null, r3.w, v4.z, l(4)
-  mul r11.x, v5.z, cb2[r3.w + 0].x
-  mul r12.x, v5.z, cb2[r3.w + 0].y
-  mul r13.x, v5.z, cb2[r3.w + 0].z
-  mul r11.y, v5.z, cb2[r3.w + 1].x
-  mul r12.y, v5.z, cb2[r3.w + 1].y
-  mul r13.y, v5.z, cb2[r3.w + 1].z
-  mul r11.z, v5.z, cb2[r3.w + 2].x
-  mul r12.z, v5.z, cb2[r3.w + 2].y
-  mul r14.x, v5.z, cb2[r3.w + 2].z
-  mul r14.yzw, v5.zzzz, cb2[r3.w + 3].xxyz
+  mul r11.x, v5.z, cb1[r3.w + 0].x
+  mul r12.x, v5.z, cb1[r3.w + 0].y
+  mul r13.x, v5.z, cb1[r3.w + 0].z
+  mul r11.y, v5.z, cb1[r3.w + 1].x
+  mul r12.y, v5.z, cb1[r3.w + 1].y
+  mul r13.y, v5.z, cb1[r3.w + 1].z
+  mul r11.z, v5.z, cb1[r3.w + 2].x
+  mul r12.z, v5.z, cb1[r3.w + 2].y
+  mul r14.x, v5.z, cb1[r3.w + 2].z
+  mul r14.yzw, v5.zzzz, cb1[r3.w + 3].xxyz
   mov r11.w, r14.y
   add r8.xyzw, r8.xyzw, r11.xyzw
   mov r12.w, r14.z
@@ -176,16 +175,16 @@ if_nz r3.w
   mov r13.zw, r14.xxxw
   add r10.xyzw, r10.xyzw, r13.xyzw
   imul null, r3.w, v4.w, l(4)
-  mul r11.x, v5.w, cb2[r3.w + 0].x
-  mul r12.x, v5.w, cb2[r3.w + 0].y
-  mul r13.x, v5.w, cb2[r3.w + 0].z
-  mul r11.y, v5.w, cb2[r3.w + 1].x
-  mul r12.y, v5.w, cb2[r3.w + 1].y
-  mul r13.y, v5.w, cb2[r3.w + 1].z
-  mul r11.z, v5.w, cb2[r3.w + 2].x
-  mul r12.z, v5.w, cb2[r3.w + 2].y
-  mul r14.x, v5.w, cb2[r3.w + 2].z
-  mul r14.yzw, v5.wwww, cb2[r3.w + 3].xxyz
+  mul r11.x, v5.w, cb1[r3.w + 0].x
+  mul r12.x, v5.w, cb1[r3.w + 0].y
+  mul r13.x, v5.w, cb1[r3.w + 0].z
+  mul r11.y, v5.w, cb1[r3.w + 1].x
+  mul r12.y, v5.w, cb1[r3.w + 1].y
+  mul r13.y, v5.w, cb1[r3.w + 1].z
+  mul r11.z, v5.w, cb1[r3.w + 2].x
+  mul r12.z, v5.w, cb1[r3.w + 2].y
+  mul r14.x, v5.w, cb1[r3.w + 2].z
+  mul r14.yzw, v5.wwww, cb1[r3.w + 3].xxyz
   mov r11.w, r14.y
   add r8.xyzw, r8.xyzw, r11.xyzw  // r8.x <- skin_matrix._m00; r8.y <- skin_matrix._m10; r8.z <- skin_matrix._m20; r8.w <- skin_matrix._m30
   mov r12.w, r14.z
@@ -211,33 +210,33 @@ endif
 itof r6.w, l(1)  // r6.w <- vin.position.w
 
 #line 18
-mul r8.xyzw, cb1[8].xyzw, cb0[0].xxxx
-mul r9.xyzw, cb1[9].xyzw, cb0[0].yyyy
+mul r8.xyzw, cb2[8].xyzw, cb0[0].xxxx
+mul r9.xyzw, cb2[9].xyzw, cb0[0].yyyy
 add r8.xyzw, r8.xyzw, r9.xyzw
-mul r9.xyzw, cb1[10].xyzw, cb0[0].zzzz
+mul r9.xyzw, cb2[10].xyzw, cb0[0].zzzz
 add r8.xyzw, r8.xyzw, r9.xyzw
-mul r9.xyzw, cb1[11].xyzw, cb0[0].wwww
+mul r9.xyzw, cb2[11].xyzw, cb0[0].wwww
 add r8.xyzw, r8.xyzw, r9.xyzw
-mul r9.xyzw, cb1[8].xyzw, cb0[1].xxxx
-mul r10.xyzw, cb1[9].xyzw, cb0[1].yyyy
+mul r9.xyzw, cb2[8].xyzw, cb0[1].xxxx
+mul r10.xyzw, cb2[9].xyzw, cb0[1].yyyy
 add r9.xyzw, r9.xyzw, r10.xyzw
-mul r10.xyzw, cb1[10].xyzw, cb0[1].zzzz
+mul r10.xyzw, cb2[10].xyzw, cb0[1].zzzz
 add r9.xyzw, r9.xyzw, r10.xyzw
-mul r10.xyzw, cb1[11].xyzw, cb0[1].wwww
+mul r10.xyzw, cb2[11].xyzw, cb0[1].wwww
 add r9.xyzw, r9.xyzw, r10.xyzw
-mul r10.xyzw, cb1[8].xyzw, cb0[2].xxxx
-mul r11.xyzw, cb1[9].xyzw, cb0[2].yyyy
+mul r10.xyzw, cb2[8].xyzw, cb0[2].xxxx
+mul r11.xyzw, cb2[9].xyzw, cb0[2].yyyy
 add r10.xyzw, r10.xyzw, r11.xyzw
-mul r11.xyzw, cb1[10].xyzw, cb0[2].zzzz
+mul r11.xyzw, cb2[10].xyzw, cb0[2].zzzz
 add r10.xyzw, r10.xyzw, r11.xyzw
-mul r11.xyzw, cb1[11].xyzw, cb0[2].wwww
+mul r11.xyzw, cb2[11].xyzw, cb0[2].wwww
 add r10.xyzw, r10.xyzw, r11.xyzw
-mul r11.xyzw, cb1[8].xyzw, cb0[3].xxxx
-mul r12.xyzw, cb1[9].xyzw, cb0[3].yyyy
+mul r11.xyzw, cb2[8].xyzw, cb0[3].xxxx
+mul r12.xyzw, cb2[9].xyzw, cb0[3].yyyy
 add r11.xyzw, r11.xyzw, r12.xyzw
-mul r12.xyzw, cb1[10].xyzw, cb0[3].zzzz
+mul r12.xyzw, cb2[10].xyzw, cb0[3].zzzz
 add r11.xyzw, r11.xyzw, r12.xyzw
-mul r12.xyzw, cb1[11].xyzw, cb0[3].wwww
+mul r12.xyzw, cb2[11].xyzw, cb0[3].wwww
 add r11.xyzw, r11.xyzw, r12.xyzw
 mul r8.xyzw, r3.wwww, r8.xyzw
 mul r9.xyzw, r4.wwww, r9.xyzw

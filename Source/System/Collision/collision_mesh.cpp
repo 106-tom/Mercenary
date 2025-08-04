@@ -2,6 +2,7 @@
 
 #include <stack>
 #include <functional>
+#include <unordered_set>
 
 #define TINYGLTF_NO_EXTERNAL_IMAGE
 #define TINYGLTF_NO_STB_IMAGE
@@ -13,7 +14,6 @@
 #include "Graphics/Common/graphics.h"
 
 #include "System/Camera/camera.h"
-#include <unordered_set>
 
 static bool null_load_image_data(tinygltf::Image*, const int, std::string*, std::string*, int, int, const unsigned char*, int, void*)
 {
@@ -176,7 +176,7 @@ collision_mesh::collision_mesh(ID3D11Device* device, const std::string& filename
 	}
 }
 
-
+// レイキャスト
 bool collision_mesh::raycast(
 	DirectX::XMFLOAT3 ray_position, 
 	DirectX::XMFLOAT3 ray_direction, 
@@ -295,7 +295,6 @@ void collision_mesh::draw_debug()
 	primitive_renderer->render(dc, camera.get_view(), camera.get_projection(), D3D11_PRIMITIVE_TOPOLOGY_LINELIST);
 
 	// バウンディングボックス描画
-#if 1
 	const DirectX::XMFLOAT4 box_color = { 0, 1, 0, 0.8f };
 	const DirectX::XMFLOAT3 box_angle = { 0, 0, 0 };
 	for (area& area : areas)
@@ -303,7 +302,6 @@ void collision_mesh::draw_debug()
 		shape_renderer->draw_box(area.bounding_box.Center, box_angle, area.bounding_box.Extents, box_color);
 	}
 	shape_renderer->render(dc, camera.get_view(), camera.get_projection());
-#endif
 }
 
 void collision_mesh::draw_imgui()
@@ -311,9 +309,6 @@ void collision_mesh::draw_imgui()
 	ImGui::SetNextTreeNodeOpen(true, ImGuiSetCond_Once);
 	if (ImGui::TreeNode("collsion_mesh"))
 	{
-		// エリアを分割するかどうか
-		ImGui::Checkbox("space_division", &is_space_division);
-
 		ImGui::TreePop();
 	}
 }

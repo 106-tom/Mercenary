@@ -12,5 +12,5 @@ public:
     static float random_range(float min, float max);
 
     // 2ì_ä‘ÇÃãóó£éZèo
-    static float calc_length(DirectX::XMVECTOR vec1, DirectX::XMVECTOR vec2);
+    static float calc_two_point_distance(DirectX::XMVECTOR Point1, DirectX::XMVECTOR Point2);
 };

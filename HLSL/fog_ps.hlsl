@@ -2,7 +2,7 @@
 #include "noise.hlsli"
 #include "scene_constant_buffer.hlsli"
 
-cbuffer FOG_CONSTANT_BUFFER : register(b9)
+cbuffer FOG_CONSTANT_BUFFER : register(b4)
 {
 	float4 fog_color;
 	float fog_density;
