@@ -103,7 +103,3 @@ DirectX11 と DirectX Tool Kit を使った自作ライブラリで、フルス�
 - [Dear ImGui](https://github.com/ocornut/imgui)
 - [Effekseer](https://effekseer.github.io/)
 - [cereal](https://github.com/USCiLab/cereal)
-
-## 使用素材・ライセンス
-
-【要記入:外部から使用したモデル(プレイヤー、敵、武器、ステージ)、エフェクト、空のテクスチャ、BGM・効果音の出典と利用規約】
