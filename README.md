@@ -70,7 +70,7 @@ DirectX11 と DirectX Tool Kit を使った自作ライブラリで、フルス�
 
 ## 実行方法
 
-`実行ファイル/Mercenary.exe` を起動してください。`Asset` フォルダを `Mercenary.exe` と同じ場所に置いたままにしておく必要があります。
+Releasesにおいてあるファイルから`実行ファイル/Mercenary.exe` を起動してください。`Asset` フォルダを `Mercenary.exe` と同じ場所に置いたままにしておく必要があります。
 
 - プレイ動画 : https://youtu.be/lrh4wlGtLBE
 
